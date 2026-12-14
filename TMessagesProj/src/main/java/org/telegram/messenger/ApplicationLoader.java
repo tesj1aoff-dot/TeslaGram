@@ -309,6 +309,11 @@ public class ApplicationLoader extends Application implements Provider {
 
         }
         super.onCreate();
+        // TeslaGram: the crash screen runs in its own process and needs nothing else
+        if (com.teslagram.messenger.crash.TeslaCrash.isCrashProcess()) {
+            return;
+        }
+        com.teslagram.messenger.crash.TeslaCrash.install(this);
         if (AppProcess.isPluginAnalyzer()) {
             return;
         }
