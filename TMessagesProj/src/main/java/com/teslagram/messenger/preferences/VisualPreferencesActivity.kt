@@ -22,7 +22,7 @@ class VisualPreferencesActivity : BasePreferencesActivity() {
 
     companion object {
         /** The iPhone style switch is shown once the iPhone message menu is in place. */
-        const val IPHONE_STYLE_READY = false
+        const val IPHONE_STYLE_READY = true
     }
 
     enum class Item {

@@ -1169,6 +1169,11 @@ public class ChatActivity extends BaseFragment implements
     private int scrimPopupX, scrimPopupY;
     private boolean scrimPopupWindowHideDimOnDismiss = true;
     private ActionBarMenuSubItem[] scrimPopupWindowItems;
+
+    /** TeslaGram: items of the open message menu (for the iPhone-style "slide to choose"). */
+    public ActionBarMenuSubItem[] getScrimPopupWindowItems() {
+        return scrimPopupWindowItems;
+    }
     private ActionBarMenuSubItem menuDeleteItem;
     private final Runnable updateDeleteItemRunnable = new Runnable() {
         @Override
@@ -5117,6 +5122,23 @@ public class ChatActivity extends BaseFragment implements
         }
 
         chatListView = new ChatListRecyclerView(context, themeDelegate) {
+
+            // TeslaGram: iPhone-style menu — slide the finger to an action and release
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent ev) {
+                int tesla = com.teslagram.messenger.ios.TeslaIosMenu.dispatch(scrimPopupWindow, scrimPopupWindowItems, ev);
+                if (tesla != com.teslagram.messenger.ios.TeslaIosMenu.NOT_HANDLED) {
+                    if (tesla == com.teslagram.messenger.ios.TeslaIosMenu.HANDLED_CANCEL_LIST) {
+                        MotionEvent cancel = MotionEvent.obtain(ev);
+                        cancel.setAction(MotionEvent.ACTION_CANCEL);
+                        super.dispatchTouchEvent(cancel);
+                        cancel.recycle();
+                    }
+                    return true;
+                }
+                return super.dispatchTouchEvent(ev);
+            }
+
             private int lastWidth;
 
             private final ArrayList<ChatMessageCell> drawTimeAfter = new ArrayList<>();

@@ -924,6 +924,14 @@ public class MediaDataController extends BaseController {
     }
 
     public ArrayList<TLRPC.Document> getRecentStickers(int type, boolean firstEmpty) {
+        if (type == TYPE_FAVE) {
+            // TeslaGram: favorites beyond the server limit are kept on this phone
+            ArrayList<TLRPC.Document> merged = com.teslagram.messenger.stickers.TeslaFavoriteStickers.getInstance(currentAccount).merge(recentStickers[type]);
+            if (firstEmpty && !merged.isEmpty() && !StickersAlert.DISABLE_STICKER_EDITOR) {
+                merged.add(0, new TLRPC.TL_documentEmpty());
+            }
+            return merged;
+        }
         ArrayList<TLRPC.Document> arrayList = recentStickers[type];
         if (type == TYPE_PREMIUM_STICKERS) {
             return new ArrayList<>(recentStickers[type]);
@@ -949,7 +957,7 @@ public class MediaDataController extends BaseController {
                 return true;
             }
         }
-        return false;
+        return com.teslagram.messenger.stickers.TeslaFavoriteStickers.getInstance(currentAccount).contains(document);
     }
 
     public void clearRecentStickers() {
@@ -973,6 +981,10 @@ public class MediaDataController extends BaseController {
     public void addRecentSticker(int type, Object parentObject, TLRPC.Document document, int date, boolean remove) {
         if (type == TYPE_GREETINGS || !MessageObject.isStickerDocument(document) && !MessageObject.isAnimatedStickerDocument(document, true)) {
             return;
+        }
+        if (type == TYPE_FAVE) {
+            // TeslaGram: a re-added or removed favorite is no longer a local extra
+            com.teslagram.messenger.stickers.TeslaFavoriteStickers.getInstance(currentAccount).remove(document);
         }
         boolean found = false;
         for (int a = 0; a < recentStickers[type].size(); a++) {
@@ -1036,6 +1048,9 @@ public class MediaDataController extends BaseController {
         }
         if (recentStickers[type].size() > maxCount || remove) {
             TLRPC.Document old = remove ? document : recentStickers[type].remove(recentStickers[type].size() - 1);
+            if (type == TYPE_FAVE && !remove) {
+                com.teslagram.messenger.stickers.TeslaFavoriteStickers.getInstance(currentAccount).keep(old, recentStickers[type].size());
+            }
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 int cacheType;
                 if (type == TYPE_IMAGE) {
