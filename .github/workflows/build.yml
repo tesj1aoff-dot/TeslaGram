@@ -65,8 +65,14 @@ jobs:
         with:
           python-version: '3.11'
 
+      # The repo's gradle-wrapper.jar is an old Gradle 1.6 snapshot inherited from upstream
+      # whose checksum is unknown, so we never run ./gradlew. Instead the official Gradle
+      # (same version as gradle-wrapper.properties) is installed and called directly.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.4.1'
+          validate-wrappers: false
 
       - name: Install Android NDK, CMake 4 and Ninja
         run: |
@@ -101,7 +107,7 @@ jobs:
 
       - name: Build APK (full, arm64)
         run: |
-          ./gradlew :TMessagesProj:assembleFullArm64Debug \
+          gradle :TMessagesProj:assembleFullArm64Debug \
             --stacktrace --no-configuration-cache \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
 
