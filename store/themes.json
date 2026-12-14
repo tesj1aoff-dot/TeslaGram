@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "id": "teslagram_night",
+      "name": "TeslaGram Night",
+      "author": "TeslaGram",
+      "description": "Тёмная фиолетовая тема в цветах иконки TeslaGram",
+      "url": "https://raw.githubusercontent.com/tesj1aoff-dot/TeslaGram/main/store/themes/teslagram_night.attheme",
+      "preview": [
+        "#FF0B0A10",
+        "#FF191723",
+        "#FF5A36AF",
+        "#FF835EDB"
+      ]
+    },
+    {
+      "id": "amoled_black",
+      "name": "AMOLED Black",
+      "author": "TeslaGram",
+      "description": "Чисто чёрный фон — экономит батарею на AMOLED-экранах",
+      "url": "https://raw.githubusercontent.com/tesj1aoff-dot/TeslaGram/main/store/themes/amoled_black.attheme",
+      "preview": [
+        "#FF020202",
+        "#FF050505",
+        "#FF366CAF",
+        "#FF5EA0DB"
+      ]
+    },
+    {
+      "id": "ios_dark",
+      "name": "iOS Dark",
+      "author": "TeslaGram",
+      "description": "Как тёмная тема Telegram на iPhone",
+      "url": "https://raw.githubusercontent.com/tesj1aoff-dot/TeslaGram/main/store/themes/ios_dark.attheme",
+      "preview": [
+        "#FF000000",
+        "#FF262628",
+        "#FF0A84FF",
+        "#FF5E9ADB"
+      ]
+    },
+    {
+      "id": "ios_light",
+      "name": "iOS Light",
+      "author": "TeslaGram",
+      "description": "Как светлая тема Telegram на iPhone",
+      "url": "https://raw.githubusercontent.com/tesj1aoff-dot/TeslaGram/main/store/themes/ios_light.attheme",
+      "preview": [
+        "#FFEFEFF4",
+        "#FFFFFFFF",
+        "#FF007AFF",
+        "#FF519AE8"
+      ]
+    },
+    {
+      "id": "rose_night",
+      "name": "Rose Night",
+      "author": "TeslaGram",
+      "description": "Тёмная тема с розовыми акцентами",
+      "url": "https://raw.githubusercontent.com/tesj1aoff-dot/TeslaGram/main/store/themes/rose_night.attheme",
+      "preview": [
+        "#FF100D0E",
+        "#FF231C1F",
+        "#FFAF3662",
+        "#FFDB5E8C"
+      ]
+    },
+    {
+      "id": "forest_night",
+      "name": "Forest",
+      "author": "TeslaGram",
+      "description": "Тёмно-зелёная спокойная тема",
+      "url": "https://raw.githubusercontent.com/tesj1aoff-dot/TeslaGram/main/store/themes/forest_night.attheme",
+      "preview": [
+        "#FF0C100E",
+        "#FF1A231F",
+        "#FF36AF6E",
+        "#FF5EDB98"
+      ]
+    },
+    {
+      "id": "sunset_day",
+      "name": "Sunset",
+      "author": "TeslaGram",
+      "description": "Светлая тёплая тема с оранжевыми акцентами",
+      "url": "https://raw.githubusercontent.com/tesj1aoff-dot/TeslaGram/main/store/themes/sunset_day.attheme",
+      "preview": [
+        "#FFFFFFFF",
+        "#FFF0F0F0",
+        "#FFD5702D",
+        "#FFE88D51"
+      ]
+    }
+  ]
+}

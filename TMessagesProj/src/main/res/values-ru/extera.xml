@@ -1554,4 +1554,12 @@
     <string name="TGChatAlwaysTyping">Всегда показывать «печатает»</string>
     <string name="TGChatNoDeleted">В этом чате нет сохранённых удалённых сообщений.</string>
     <string name="TGChatDeletedMedia">Медиа</string>
+    <string name="TGStores">Магазины</string>
+    <string name="TGPluginStore">Магазин плагинов</string>
+    <string name="TGThemeStore">Магазин тем</string>
+    <string name="TGStoreLoading">Загрузка…</string>
+    <string name="TGStoreError">Не удалось загрузить. Проверьте интернет и нажмите, чтобы повторить.</string>
+    <string name="TGStoreBy">автор: %1$s</string>
+    <string name="TGStoreTryTheme">Посмотреть и применить</string>
+    <string name="TGPluginStoreEnableFirst">Сначала включите плагины, затем снова откройте магазин</string>
 </resources>

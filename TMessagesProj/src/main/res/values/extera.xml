@@ -1601,4 +1601,12 @@
     <string name="TGChatAlwaysTyping">Always show typing</string>
     <string name="TGChatNoDeleted">No deleted messages were kept in this chat.</string>
     <string name="TGChatDeletedMedia">Media</string>
+    <string name="TGStores">Stores</string>
+    <string name="TGPluginStore">Plugin store</string>
+    <string name="TGThemeStore">Theme store</string>
+    <string name="TGStoreLoading">Loading…</string>
+    <string name="TGStoreError">Could not load. Check the internet connection and tap to try again.</string>
+    <string name="TGStoreBy">by %1$s</string>
+    <string name="TGStoreTryTheme">Preview and apply</string>
+    <string name="TGPluginStoreEnableFirst">Turn on plugins first, then open the store again</string>
 </resources>

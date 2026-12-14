@@ -26,6 +26,8 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
         GHOST,
         SPY,
         CUSTOMIZATION,
+        PLUGIN_STORE,
+        THEME_STORE,
         EXTERAGRAM_SETTINGS,
         SOURCE_CODE,
         UPSTREAM_SOURCE;
@@ -63,6 +65,11 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(Item.CUSTOMIZATION, getString(R.string.TGCustomization), R.drawable.msg_palette, showDivider = false, searchable = false))
         items.add(UItem.asShadow())
 
+        items.add(UItem.asHeader(getString(R.string.TGStores)))
+        items.add(uButton(Item.PLUGIN_STORE, getString(R.string.TGPluginStore), R.drawable.msg_plugins, searchable = false))
+        items.add(uButton(Item.THEME_STORE, getString(R.string.TGThemeStore), R.drawable.msg_theme, showDivider = false, searchable = false))
+        items.add(UItem.asShadow())
+
         items.add(uButton(Item.EXTERAGRAM_SETTINGS, getString(R.string.Preferences), R.drawable.msg_settings, showDivider = false, searchable = false))
         items.add(UItem.asShadow())
 
@@ -78,6 +85,8 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
             Item.GHOST -> presentFragment(GhostPreferencesActivity())
             Item.SPY -> presentFragment(SpyPreferencesActivity())
             Item.CUSTOMIZATION -> presentFragment(CustomizationPreferencesActivity())
+            Item.PLUGIN_STORE -> com.teslagram.messenger.store.TeslaPluginStore.open(this)
+            Item.THEME_STORE -> presentFragment(com.teslagram.messenger.store.TeslaThemeStoreActivity())
             Item.EXTERAGRAM_SETTINGS -> presentFragment(MainPreferencesActivity())
             Item.SOURCE_CODE -> Browser.openUrl(parentActivity, SOURCE_URL)
             Item.UPSTREAM_SOURCE -> Browser.openUrl(parentActivity, UPSTREAM_URL)
