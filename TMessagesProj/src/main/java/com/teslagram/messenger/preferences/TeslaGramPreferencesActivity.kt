@@ -22,6 +22,9 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
 
     enum class Item {
         HEADER_CELL,
+        VISUAL,
+        GHOST,
+        CUSTOMIZATION,
         EXTERAGRAM_SETTINGS,
         SOURCE_CODE,
         UPSTREAM_SOURCE;
@@ -52,18 +55,26 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustomShadow(headerSettingsCell, 222).setId(Item.HEADER_CELL.id))
 
-        items.add(UItem.asHeader(getString(R.string.TeslaGramFeatures)))
-        items.add(uButton(Item.EXTERAGRAM_SETTINGS, getString(R.string.Preferences), R.drawable.msg_settings, searchable = false))
-        items.add(UItem.asShadow(getString(R.string.TeslaGramFeaturesSoon)))
+        items.add(UItem.asHeader(getString(R.string.TGCategories)))
+        items.add(uButton(Item.VISUAL, getString(R.string.TGVisual), R.drawable.msg_customize, searchable = false))
+        items.add(uButton(Item.GHOST, getString(R.string.TGGhostMode), R.drawable.ic_tg_ghost, searchable = false))
+        items.add(uButton(Item.CUSTOMIZATION, getString(R.string.TGCustomization), R.drawable.msg_palette, showDivider = false, searchable = false))
+        items.add(UItem.asShadow())
+
+        items.add(uButton(Item.EXTERAGRAM_SETTINGS, getString(R.string.Preferences), R.drawable.msg_settings, showDivider = false, searchable = false))
+        items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
-        items.add(uButton(Item.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_link, "GitHub", searchable = false))
+        items.add(uButton(Item.SOURCE_CODE, getString(R.string.TGSourceCode), R.drawable.msg_link, "GitHub", searchable = false))
         items.add(uButton(Item.UPSTREAM_SOURCE, getString(R.string.TeslaGramBasedOn), R.drawable.msg_info, "exteraGram", showDivider = false, searchable = false))
         items.add(UItem.asShadow())
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (Item.entries.getOrNull(item.id - 1)) {
+            Item.VISUAL -> presentFragment(VisualPreferencesActivity())
+            Item.GHOST -> presentFragment(GhostPreferencesActivity())
+            Item.CUSTOMIZATION -> presentFragment(CustomizationPreferencesActivity())
             Item.EXTERAGRAM_SETTINGS -> presentFragment(MainPreferencesActivity())
             Item.SOURCE_CODE -> Browser.openUrl(parentActivity, SOURCE_URL)
             Item.UPSTREAM_SOURCE -> Browser.openUrl(parentActivity, UPSTREAM_URL)

@@ -383,6 +383,12 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             doOnAnimationReadyRunnables.clear();
             return;
         }
+        // TeslaGram: offer ghost mode before opening someone else's stories
+        if (!isShowing && com.teslagram.messenger.stories.TeslaStoryPrompt.shouldPrompt(account, storyItem, peerIds, position, userStories)) {
+            doOnAnimationReadyRunnables.clear();
+            com.teslagram.messenger.stories.TeslaStoryPrompt.show(context, () -> open(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed));
+            return;
+        }
         if (openCloseAnimator != null) {
             openCloseAnimator.cancel();
             openCloseAnimator = null;

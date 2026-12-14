@@ -2,7 +2,7 @@ name: Build TeslaGram
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths-ignore: ['**.md']
   workflow_dispatch:
 
@@ -93,6 +93,16 @@ jobs:
           } > local.properties
           cat local.properties
 
+      - name: Cache native build
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache@v4
+        with:
+          path: |
+            TMessagesProj/.cxx
+            TMessagesProj/build/intermediates/cxx
+          key: cxx-${{ hashFiles('TMessagesProj/jni/**/CMakeLists.txt', 'TMessagesProj/jni/**/*.c', 'TMessagesProj/jni/**/*.cpp', 'TMessagesProj/jni/**/*.h', 'TMessagesProj/jni/prebuild/lib/**') }}
+          restore-keys: cxx-
+
       - name: Write API keys
         env:
           TG_APP_ID: ${{ secrets.TG_APP_ID }}
@@ -108,7 +118,24 @@ jobs:
             echo "SIGNING_KEY_STORE_PASSWORD = $KEYSTORE_PASSWORD"
           } > API_KEYS
 
+      - name: Compile check (dev branch, Java/Kotlin only)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          for attempt in 1 2 3; do
+            if gradle :TMessagesProj:compileFullArm64ReleaseJavaWithJavac \
+                --stacktrace --no-configuration-cache \
+                -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-build.log; then
+              exit 0
+            fi
+            if grep -qE "status code 429|Could not (GET|resolve|download)|Connection reset|timed out" gradle-build.log && [ $attempt -lt 3 ]; then
+              sleep 90; continue
+            fi
+            grep -E "^e: |error:|\.java:[0-9]+: error" gradle-build.log | head -50 || true
+            exit 1
+          done
+
       - name: Build APK (full, arm64, release)
+        if: github.ref == 'refs/heads/main'
         run: |
           # Maven Central sometimes answers 429 (rate limit) while downloading dependencies:
           # retry a few times, already downloaded files stay in the Gradle cache.
@@ -127,6 +154,7 @@ jobs:
           done
 
       - name: Collect APK
+        if: github.ref == 'refs/heads/main'
         id: apk
         run: |
           APK=$(find TMessagesProj/build/outputs/apk -name '*.apk' | head -1)
@@ -139,12 +167,14 @@ jobs:
           ls -la "$OUT"
 
       - name: Upload APK as build artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: TeslaGram-arm64
           path: ${{ steps.apk.outputs.file }}
 
       - name: Publish release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}

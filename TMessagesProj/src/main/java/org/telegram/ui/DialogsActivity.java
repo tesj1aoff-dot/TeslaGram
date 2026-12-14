@@ -524,6 +524,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ValueAnimator contactsAlphaAnimator;
     private ViewPage[] viewPages;
     private ActionBarMenuItem passcodeItem;
+    private ActionBarMenuItem teslaGhostItem; // TeslaGram: ghost mode status button
+    private static final int TESLA_GHOST_ITEM_ID = 4201;
     private ActionBarMenuItem downloadsItem;
     private DownloadProgressIcon downloadProgressIcon;
     private boolean downloadsItemVisible;
@@ -2978,6 +2980,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 .add(NotificationCenter.currentUserPremiumStatusChanged);
 
             observersGroup.addGlobal(NotificationCenter.didSetPasscode);
+            observersGroup.addGlobal(NotificationCenter.teslaGhostChanged);
         }
         observersGroup
             .add(NotificationCenter.messagesDeleted)
@@ -3448,6 +3451,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             passcodeItem = menu.addItem(1, R.drawable.outline_header_lock_24);
             passcodeItem.setContentDescription(getString(R.string.AccDescrPasscodeLock));
+
+            teslaGhostItem = menu.addItem(TESLA_GHOST_ITEM_ID, com.teslagram.messenger.ghost.TeslaGhost.isActive() ? R.drawable.ic_tg_ghost_header : R.drawable.ic_tg_ghost);
+            teslaGhostItem.setContentDescription(getString(R.string.TGGhostMode));
 
             downloadsItem = menu.addItem(3, new ColorDrawable(Color.TRANSPARENT));
             downloadsItem.addView(downloadProgressIcon = new DownloadProgressIcon(currentAccount, context));
@@ -4133,6 +4139,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         }
                     } else if (onlySelect || folderId != 0 || communityId != 0 || searchString != null) {
                         finishFragment();
+                    }
+                } else if (id == TESLA_GHOST_ITEM_ID) {
+                    com.teslagram.messenger.ghost.TeslaGhost.toggle();
+                    boolean active = com.teslagram.messenger.ghost.TeslaGhost.isActive();
+                    android.graphics.drawable.Drawable ghostIcon = ContextCompat.getDrawable(getParentActivity(), active ? R.drawable.ic_tg_ghost_header : R.drawable.ic_tg_ghost);
+                    if (ghostIcon != null) {
+                        ghostIcon = ghostIcon.mutate();
+                        ghostIcon.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+                        BulletinFactory.of(DialogsActivity.this).createSimpleBulletin(ghostIcon,
+                                getString(active ? R.string.TGGhostEnabled : R.string.TGGhostDisabled)).show();
                     }
                 } else if (id == 1) {
                     if (getParentActivity() == null) {
@@ -11142,6 +11158,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             updateVisibleRows(MessagesController.UPDATE_MASK_SEND_STATE);
         } else if (id == NotificationCenter.didSetPasscode) {
             checkUi_itemPasscodeVisibility();
+        } else if (id == NotificationCenter.teslaGhostChanged) {
+            checkUi_itemTeslaGhostVisibility();
         } else if (id == NotificationCenter.mainUserInfoChanged) {
             updateDrawerButton();
         } else if (id == NotificationCenter.needReloadRecentDialogsSearch) {
@@ -14364,6 +14382,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         checkUi_itemDownloadsVisibility();
         checkUi_itemSpeedVisibility();
         checkUi_itemPasscodeVisibility();
+        checkUi_itemTeslaGhostVisibility();
         checkUi_itemSearchVisibility();
     }
 
@@ -14392,6 +14411,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final float drawerFactor = ExteraConfig.getNavigationDrawer() ? 0f : 1f;
         final float factor = factor1 * factor2 * factor3 * drawerFactor;
         FragmentFloatingButton.setAnimatedVisibility(optionsItem, factor);
+    }
+
+    // TeslaGram: ghost mode button in the chat list header
+    private void checkUi_itemTeslaGhostVisibility() {
+        if (teslaGhostItem == null) {
+            return;
+        }
+        teslaGhostItem.setIcon(com.teslagram.messenger.ghost.TeslaGhost.isActive() ? R.drawable.ic_tg_ghost_header : R.drawable.ic_tg_ghost);
+        final float factor0 = com.teslagram.messenger.TeslaConfig.getTgGhostStatusInHeader() && folderId == 0 && !onlySelect ? 1 : 0;
+        final float factor1 = 1f - animatorSearchVisible.getFloatValue();
+        final float factor2 = 1f - getRightSlidingProgress();
+        final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();
+        FragmentFloatingButton.setAnimatedVisibility(teslaGhostItem, factor0 * factor1 * factor2 * factor3);
     }
 
     private void checkUi_itemPasscodeVisibility() {

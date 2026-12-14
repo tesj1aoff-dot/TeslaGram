@@ -111,6 +111,10 @@ public class LocaleUtils {
         switch (actionBarTitle) {
             case 0 -> title = LocaleController.getString(R.string.exteraAppName);
             case 3 -> title = LocaleController.getString(R.string.FilterChats);
+            case 4 -> { // TeslaGram: custom title
+                String custom = com.teslagram.messenger.TeslaConfig.getTgCustomTitle();
+                title = TextUtils.isEmpty(custom) ? LocaleController.getString(R.string.exteraAppName) : custom;
+            }
             default -> {
                 TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
                 title = actionBarTitle == 1 && !TextUtils.isEmpty(UserObject.getPublicUsername(user)) ? UserObject.getPublicUsername(user) : UserObject.getFirstName(user);

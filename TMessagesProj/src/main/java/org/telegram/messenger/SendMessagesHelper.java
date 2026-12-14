@@ -2240,8 +2240,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         final long peer,
         boolean forwardFromMyName,
         boolean hideCaption,
-        boolean notify,
-        int scheduleDate,
+        boolean notifyArg,
+        int scheduleDateArg,
         int scheduleRepeatPeriod,
         MessageObject replyToTopMsg,
         int video_timestamp,
@@ -2252,6 +2252,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messages == null || messages.isEmpty()) {
             return 0;
         }
+        // TeslaGram: ghost mode for forwarded messages (send silently / delayed send / read on actions)
+        final boolean notify = notifyArg && !com.teslagram.messenger.ghost.TeslaGhost.shouldSendSilently();
+        final int scheduleDate = scheduleDateArg == 0 && com.teslagram.messenger.TeslaConfig.getTgGhostScheduledSend() && com.teslagram.messenger.ghost.TeslaGhost.canSchedule(peer)
+                ? com.teslagram.messenger.ghost.TeslaGhost.scheduledSendDate() : scheduleDateArg;
+        com.teslagram.messenger.ghost.TeslaGhost.onUserAction(currentAccount, peer);
         int sendResult = 0;
         long myId = getUserConfig().getClientUserId();
         boolean isChannel = false;
@@ -4015,6 +4020,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messageObject == null || parentFragment == null) {
             return;
         }
+        com.teslagram.messenger.ghost.TeslaGhost.onUserAction(currentAccount, messageObject.getDialogId());
         TLRPC.TL_messages_sendReaction req = new TLRPC.TL_messages_sendReaction();
         if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
             req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
@@ -4459,6 +4465,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             sendMessageParams = modifiedParams;
         } else {
             return;
+        }
+        // TeslaGram: ghost mode (send silently / delayed send / read on actions)
+        if (sendMessageParams.retryMessageObject == null) {
+            com.teslagram.messenger.ghost.TeslaGhost.adjustSendParams(sendMessageParams);
+            com.teslagram.messenger.ghost.TeslaGhost.onUserAction(currentAccount, sendMessageParams.peer);
         }
 
         LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);

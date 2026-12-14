@@ -253,6 +253,9 @@ public class StoriesController {
         if (dialogId == 0 || ExteraConfig.getHideStories()) {
             return false;
         }
+        if (com.teslagram.messenger.stories.TeslaStories.isHidden(currentAccount, dialogId)) {
+            return false; // TeslaGram: local story filter
+        }
         if (hasUploadingStories(dialogId)) {
             return true;
         }
@@ -285,6 +288,10 @@ public class StoriesController {
     public boolean hasStories() {
         if (ExteraConfig.getHideStories()) {
             return false;
+        }
+        if (com.teslagram.messenger.stories.TeslaStories.isFilterActive()) {
+            ArrayList<TL_stories.PeerStories> visible = getDialogListStories();
+            return (visible != null && visible.size() > 0) || hasSelfStories();
         }
         return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();
     }
@@ -738,7 +745,7 @@ public class StoriesController {
     }
 
     public ArrayList<TL_stories.PeerStories> getDialogListStories() {
-        return dialogListStories;
+        return com.teslagram.messenger.stories.TeslaStories.filter(currentAccount, dialogListStories); // TeslaGram: local story filter
     }
 
     public TL_stories.PeerStories getStories(long peerId) {
@@ -1740,7 +1747,7 @@ public class StoriesController {
     }
 
     public ArrayList<TL_stories.PeerStories> getHiddenList() {
-        return hiddenListStories;
+        return com.teslagram.messenger.stories.TeslaStories.filter(currentAccount, hiddenListStories); // TeslaGram: local story filter
     }
 
     public int getUnreadStoriesCount(long dialogId) {

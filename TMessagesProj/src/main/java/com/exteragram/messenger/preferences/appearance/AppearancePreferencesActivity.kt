@@ -138,7 +138,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             getString(R.string.exteraAppName),
             getString(R.string.Username),
             getString(R.string.ActionBarTitleName),
-            getString(R.string.FilterChats)
+            getString(R.string.FilterChats),
+            getString(R.string.TeslaGramCustomTitle)
         )
         tabIconsOptions = arrayOf(
             getString(R.string.TabTitleStyleTextWithIcons),
@@ -247,10 +248,19 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                 parentLayout.rebuildFragments(0)
             }
             AppearanceItem.ACTION_BAR_TITLE ->
-                showListDialog(item, titles, getString(R.string.ActionBarTitle), titleText) { i ->
-                    titleText = i
-                    handleActionBarTitleClick()
-                }
+                showListDialog(item, titles, null, getString(R.string.ActionBarTitle), titleText, { i ->
+                    if (i == 4) {
+                        // TeslaGram: custom title text
+                        com.teslagram.messenger.ui.TeslaUi.showCustomTitleDialog(this) {
+                            titleText = 4
+                            handleActionBarTitleClick()
+                            listView.adapter?.update(true)
+                        }
+                    } else {
+                        titleText = i
+                        handleActionBarTitleClick()
+                    }
+                }, skipIfValueNotUpdated = false)
             AppearanceItem.PILL_STACK -> presentFragment(PillStackPreferencesActivity())
             AppearanceItem.HIDE_STORIES -> {
                 toggleBooleanSettingAndRefresh(item) { hideStories = it }

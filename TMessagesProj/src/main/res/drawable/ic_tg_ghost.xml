@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TeslaGram: ghost mode icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M12,3C8,3 5,6 5,10V20.2L7.33,18.6L9.67,20.2L12,18.6L14.33,20.2L16.67,18.6L19,20.2V10C19,6 16,3 12,3Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M9.5,10.2m-1.25,0a1.25,1.25 0,1 1,2.5 0a1.25,1.25 0,1 1,-2.5 0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M14.5,10.2m-1.25,0a1.25,1.25 0,1 1,2.5 0a1.25,1.25 0,1 1,-2.5 0" />
+</vector>

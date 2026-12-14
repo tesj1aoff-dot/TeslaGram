@@ -476,6 +476,21 @@ public class ConnectionsManager extends BaseController {
         try {
             String requestName = object.getClass().getSimpleName();
 
+            // TeslaGram: ghost mode drops or rewrites "read", "online" and "typing" requests
+            TLObject ghostRequest = com.teslagram.messenger.ghost.TeslaGhost.interceptRequest(currentAccount, object);
+            if (ghostRequest == null) {
+                final TLRPC.TL_error ghostError = com.teslagram.messenger.ghost.TeslaGhost.makeError();
+                Utilities.stageQueue.postRunnable(() -> {
+                    if (onComplete != null) {
+                        onComplete.run(null, ghostError);
+                    } else if (onCompleteTimestamp != null) {
+                        onCompleteTimestamp.run(null, ghostError, 0);
+                    }
+                });
+                return;
+            }
+            object = ghostRequest;
+
             TLObject modifiedRequest = hooks.executePreRequestHook(requestName, currentAccount, object);
             if (modifiedRequest == null) {
                 if (BuildVars.LOGS_ENABLED) {

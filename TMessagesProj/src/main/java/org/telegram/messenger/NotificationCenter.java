@@ -389,6 +389,10 @@ public class NotificationCenter {
     public static final int webBrowserSettingsUpdate = totalEvents++;
     public static final int communityPendingRequestsUpdate = totalEvents++;
     public static final int communitySwitchedCollapsed = totalEvents++;
+    // TeslaGram
+    public static final int teslaGhostChanged = totalEvents++;
+    public static final int teslaSpyChanged = totalEvents++;
+    public static final int teslaStoriesFilterChanged = totalEvents++;
 
     public static int nowPlayingUpdated = totalEvents++;
     public static int rolesUpdated = totalEvents++;
