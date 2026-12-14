@@ -372,8 +372,8 @@ public final class TeslaSpy {
         final int seenAt;
         if (status instanceof TLRPC.TL_userStatusOnline) {
             seenAt = ConnectionsManager.getInstance(account).getCurrentTime();
-        } else if (status instanceof TLRPC.TL_userStatusOffline && status.was_online > 0) {
-            seenAt = status.was_online;
+        } else if (status instanceof TLRPC.TL_userStatusOffline && status.expires > 0) {
+            seenAt = status.expires;
         } else {
             return;
         }

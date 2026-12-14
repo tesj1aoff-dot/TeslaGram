@@ -121,6 +121,7 @@ jobs:
       - name: Compile check (dev branch, Java/Kotlin only)
         if: github.ref != 'refs/heads/main'
         run: |
+          set -o pipefail
           for attempt in 1 2 3; do
             if gradle :TMessagesProj:compileFullArm64ReleaseJavaWithJavac \
                 --stacktrace --no-configuration-cache \
@@ -139,6 +140,7 @@ jobs:
         run: |
           # Maven Central sometimes answers 429 (rate limit) while downloading dependencies:
           # retry a few times, already downloaded files stay in the Gradle cache.
+          set -o pipefail
           for attempt in 1 2 3; do
             if gradle :TMessagesProj:assembleFullArm64Release \
                 --stacktrace --no-configuration-cache \
