@@ -5123,22 +5123,6 @@ public class ChatActivity extends BaseFragment implements
 
         chatListView = new ChatListRecyclerView(context, themeDelegate) {
 
-            // TeslaGram: iPhone-style menu — slide the finger to an action and release
-            @Override
-            public boolean dispatchTouchEvent(MotionEvent ev) {
-                int tesla = com.teslagram.messenger.ios.TeslaIosMenu.dispatch(scrimPopupWindow, scrimPopupWindowItems, ev);
-                if (tesla != com.teslagram.messenger.ios.TeslaIosMenu.NOT_HANDLED) {
-                    if (tesla == com.teslagram.messenger.ios.TeslaIosMenu.HANDLED_CANCEL_LIST) {
-                        MotionEvent cancel = MotionEvent.obtain(ev);
-                        cancel.setAction(MotionEvent.ACTION_CANCEL);
-                        super.dispatchTouchEvent(cancel);
-                        cancel.recycle();
-                    }
-                    return true;
-                }
-                return super.dispatchTouchEvent(ev);
-            }
-
             private int lastWidth;
 
             private final ArrayList<ChatMessageCell> drawTimeAfter = new ArrayList<>();
@@ -34677,7 +34661,7 @@ public class ChatActivity extends BaseFragment implements
                 }
 
                 // extera
-                if (ExteraConfig.getGroupMessageMenu() && items.size() > 5) {
+                if (ExteraConfig.getGroupMessageMenu() && items.size() > 5 && !com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle()) { // TeslaGram: iPhone style shows one vertical list
                     boolean hasCopy = options.contains(OPTION_COPY);
                     boolean hasCopyPhoto = options.contains(OPTION_COPY_PHOTO);
                     boolean hasCopyNumber = options.contains(OPTION_COPY_PHONE_NUMBER);
@@ -34750,6 +34734,11 @@ public class ChatActivity extends BaseFragment implements
                         cell.setSelectorColorKey(Theme.key_text_RedRegular, .12f);
                     }
 
+                    if (option == OPTION_DELETE && com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle()) {
+                        // TeslaGram: red "Delete" like on iPhone
+                        cell.setColors(getThemedColor(Theme.key_text_RedRegular), getThemedColor(Theme.key_text_RedRegular));
+                        cell.setSelectorColorKey(Theme.key_text_RedRegular, .12f);
+                    }
                     if (option == OPTION_DELETE && selectedObject != null) {
                         if (selectedObject.messageOwner.ttl_period != 0) {
                             menuDeleteItem = cell;
@@ -35410,6 +35399,7 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
                 scrimPopupWindow.showAtLocation(chatListView, Gravity.LEFT | Gravity.TOP, finalPopupX, finalPopupY);
+                com.teslagram.messenger.ios.TeslaIosMenu.setActive(scrimPopupWindow); // TeslaGram: iPhone-style menu
                 keepScrimPopupAboveKeyboard(scrimPopupWindow);
                 if (isReactionsAvailableFinal && finalReactionsLayout != null) {
                     finalReactionsLayout.startEnterAnimation(true);
@@ -35432,7 +35422,7 @@ public class ChatActivity extends BaseFragment implements
             }
             chatListView.stopScroll();
             chatLayoutManager.setCanScrollVertically(false);
-            dimBehindView(v, true);
+            dimBehindView(v, com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle(), true); // TeslaGram: iPhone style blurs the background
             hideHints(false);
             if (topUndoView != null) {
                 topUndoView.hide(true, 1);

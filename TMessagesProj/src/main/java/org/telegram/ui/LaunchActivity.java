@@ -479,6 +479,22 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     @Override
+    // TeslaGram: iPhone-style message menu — slide the finger to an action and release
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        int tesla = com.teslagram.messenger.ios.TeslaIosMenu.dispatch(ev);
+        if (tesla != com.teslagram.messenger.ios.TeslaIosMenu.NOT_HANDLED) {
+            if (tesla == com.teslagram.messenger.ios.TeslaIosMenu.HANDLED_CANCEL_WINDOW) {
+                MotionEvent cancel = MotionEvent.obtain(ev);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+            }
+            return true;
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
     protected void onCreate(Bundle savedInstanceState) {
         isActive = true;
         activeInstanceCount++;
