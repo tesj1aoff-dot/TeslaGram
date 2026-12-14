@@ -107,9 +107,21 @@ jobs:
 
       - name: Build APK (full, arm64)
         run: |
-          gradle :TMessagesProj:assembleFullArm64Debug \
-            --stacktrace --no-configuration-cache \
-            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
+          # Maven Central sometimes answers 429 (rate limit) while downloading dependencies:
+          # retry a few times, already downloaded files stay in the Gradle cache.
+          for attempt in 1 2 3; do
+            if gradle :TMessagesProj:assembleFullArm64Debug \
+                --stacktrace --no-configuration-cache \
+                -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-build.log; then
+              exit 0
+            fi
+            if grep -qE "status code 429|Could not (GET|resolve|download)|Connection reset|timed out" gradle-build.log && [ $attempt -lt 3 ]; then
+              echo "::warning::Network problem while downloading dependencies (attempt $attempt), retrying in 90s..."
+              sleep 90
+              continue
+            fi
+            exit 1
+          done
 
       - name: Collect APK
         id: apk
