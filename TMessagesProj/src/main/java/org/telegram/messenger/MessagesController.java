@@ -9969,9 +9969,9 @@ public class MessagesController extends BaseController implements NotificationCe
 
 
     public ArrayList<TLRPC.Dialog> getDialogs(int folderId) {
-        if (ExteraConfig.getHideArchiveFolder() && folderId == 0 && dialogs_dict.get(DialogObject.makeFolderDialogId(1)) != null) {
+        if ((ExteraConfig.getHideArchiveFolder() || com.teslagram.messenger.TeslaConfig.getTgArchiveHidden()) && folderId == 0 && dialogs_dict.get(DialogObject.makeFolderDialogId(1)) != null) {
             removeFolder(1);
-        } else if (!ExteraConfig.getHideArchiveFolder() && folderId == 0 && dialogs_dict.get(DialogObject.makeFolderDialogId(1)) == null && (hasArchivedChats || getStoriesController().hasHiddenStories())) {
+        } else if (!(ExteraConfig.getHideArchiveFolder() || com.teslagram.messenger.TeslaConfig.getTgArchiveHidden()) && folderId == 0 && dialogs_dict.get(DialogObject.makeFolderDialogId(1)) == null && (hasArchivedChats || getStoriesController().hasHiddenStories())) {
             checkArchiveFolder();
         }
         ArrayList<TLRPC.Dialog> dialogs = dialogsByFolder.get(folderId);
@@ -12504,7 +12504,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void checkArchiveFolder() {
-        if (ExteraConfig.getHideArchiveFolder()) {
+        if ((ExteraConfig.getHideArchiveFolder() || com.teslagram.messenger.TeslaConfig.getTgArchiveHidden())) {
             long archiveId = DialogObject.makeFolderDialogId(1);
             if (dialogs_dict.get(archiveId) != null) {
                 removeFolder(1);

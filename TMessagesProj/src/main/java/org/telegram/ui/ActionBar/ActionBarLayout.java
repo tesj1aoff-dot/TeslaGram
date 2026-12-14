@@ -2647,6 +2647,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
     @Override
     public boolean presentFragment(NavigationParams params) {
+        // TeslaGram: the archive can be protected with a PIN / fingerprint
+        if (params != null && com.teslagram.messenger.archive.TeslaArchive.shouldLock(params.fragment)) {
+            BaseFragment from = getLastFragment();
+            if (from != null) {
+                com.teslagram.messenger.archive.TeslaArchive.requestUnlock(from, () -> presentFragment(params));
+            }
+            return false;
+        }
         BaseFragment fragment = params.fragment;
         boolean removeLast = params.removeLast;
         boolean forceWithoutAnimation = params.noAnimation;

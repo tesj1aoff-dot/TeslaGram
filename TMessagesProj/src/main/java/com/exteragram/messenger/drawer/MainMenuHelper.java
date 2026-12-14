@@ -150,7 +150,7 @@ public class MainMenuHelper {
                 args.putBoolean("my_profile", true);
                 fragment.presentFragment(new ProfileActivity(args));
             }, null);
-            case ARCHIVE -> new MenuItemInfo(
+            case ARCHIVE -> com.teslagram.messenger.TeslaConfig.getTgArchiveHidden() ? null : new MenuItemInfo(
                     R.drawable.msg_archive,
                     getString(R.string.ArchivedChats),
                     menuContext.archiveClick() != null ? menuContext.archiveClick() : () -> {

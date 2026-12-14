@@ -459,6 +459,14 @@ public class ApplicationLoader extends Application implements Provider {
     });
 
     public static void startPushService() {
+        if (com.teslagram.messenger.background.TeslaKeepAlive.isEnabled()) {
+            try {
+                androidx.core.content.ContextCompat.startForegroundService(applicationContext, new Intent(applicationContext, NotificationsService.class));
+            } catch (Throwable ignore) {
+
+            }
+            return; // TeslaGram: work in background
+        }
         SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
         boolean enabled;
         if (preferences.contains("pushService")) {

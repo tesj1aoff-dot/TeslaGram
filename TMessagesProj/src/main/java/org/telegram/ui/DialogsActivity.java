@@ -3594,6 +3594,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             @Override
             public void onTextChanged(EditText editText) {
                 String text = editText.getText().toString();
+                // TeslaGram: secret word opens the hidden archive
+                if (folderId == 0 && com.teslagram.messenger.archive.TeslaArchive.checkSecretWord(text)) {
+                    editText.setText("");
+                    AndroidUtilities.hideKeyboard(editText);
+                    com.teslagram.messenger.archive.TeslaArchive.openArchive(DialogsActivity.this);
+                    return;
+                }
                 if (!text.isEmpty() || (searchViewPager != null && searchViewPager.dialogsSearchAdapter != null && searchViewPager.dialogsSearchAdapter.hasRecentSearch()) || searchFiltersWasShowed || hasStories) {
                     searchWas = true;
                     if (!searchIsShowed) {
@@ -5869,6 +5876,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         glassEngine.setPositionsMerger(new GlassPositionsMerger(Float.POSITIVE_INFINITY, dp(48)));
 
         ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);
+        // TeslaGram: secret gestures on the title open the hidden archive
+        if (folderId == 0 && !onlySelect && actionBar != null && actionBar.getTitleTextView() != null) {
+            SimpleTextView teslaTitle = actionBar.getTitleTextView();
+            teslaTitle.setOnClickListener(v -> com.teslagram.messenger.archive.TeslaArchive.onTitleTap(DialogsActivity.this));
+            teslaTitle.setOnLongClickListener(v -> com.teslagram.messenger.archive.TeslaArchive.onTitleLongPress(DialogsActivity.this));
+        }
         return fragmentView;
     }
 

@@ -605,7 +605,13 @@ public class UserConfig extends BaseController {
         if (user == null) {
             return false;
         }
-        return user.premium;
+        return user.premium || com.teslagram.messenger.TeslaConfig.getTgLocalPremium(); // TeslaGram: local Premium (only on this phone)
+    }
+
+    /** The real Premium status from the server, ignoring TeslaGram's local Premium. */
+    public boolean isRealPremium() {
+        TLRPC.User user = currentUser;
+        return user != null && user.premium;
     }
 
     public Long getEmojiStatus() {

@@ -23,6 +23,9 @@ public class NotificationsService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (com.teslagram.messenger.background.TeslaKeepAlive.isEnabled()) {
+            com.teslagram.messenger.background.TeslaKeepAlive.startForeground(this); // TeslaGram: work in background
+        }
         return START_STICKY;
     }
 

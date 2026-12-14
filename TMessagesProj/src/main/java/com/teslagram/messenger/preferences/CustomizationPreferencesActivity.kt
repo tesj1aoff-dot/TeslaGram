@@ -7,11 +7,22 @@ package com.teslagram.messenger.preferences
 
 import android.view.View
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.teslagram.messenger.archive.TeslaArchive
 import com.teslagram.messenger.stories.TeslaStories
+import com.teslagram.messenger.tgArchiveHidden
+import com.teslagram.messenger.tgArchivePasscodeEnabled
+import com.teslagram.messenger.tgArchiveSecretLongPress
+import com.teslagram.messenger.tgArchiveSecretTaps
+import com.teslagram.messenger.tgArchiveSecretWord
+import com.teslagram.messenger.tgArchiveUseBiometrics
+import com.teslagram.messenger.ui.TeslaUi
 import com.teslagram.messenger.tgDeletedMarkColor
 import com.teslagram.messenger.tgDeletedMarkIcon
 import com.teslagram.messenger.tgDeletedSemiTransparent
+import com.teslagram.messenger.tgBackgroundWork
 import com.teslagram.messenger.tgDisableAds
+import com.teslagram.messenger.tgLocalPremium
+import com.teslagram.messenger.background.TeslaKeepAlive
 import com.teslagram.messenger.ui.DeletedMark
 import com.teslagram.messenger.tgHideGroupStories
 import com.teslagram.messenger.tgHideStories
@@ -36,6 +47,15 @@ class CustomizationPreferencesActivity : BasePreferencesActivity() {
         STORIES_ALWAYS_SHOW,
         STORIES_NEVER_SHOW,
         HIDE_GROUP_STORIES,
+        ARCHIVE_PASSCODE,
+        ARCHIVE_BIOMETRICS,
+        ARCHIVE_CHANGE_PIN,
+        ARCHIVE_HIDDEN,
+        ARCHIVE_SECRET_LONG_PRESS,
+        ARCHIVE_SECRET_TAPS,
+        ARCHIVE_SECRET_WORD,
+        BACKGROUND_WORK,
+        LOCAL_PREMIUM,
         DISABLE_ADS;
 
         val id: Int = ordinal + 1
@@ -80,9 +100,29 @@ class CustomizationPreferencesActivity : BasePreferencesActivity() {
         }
         items.add(UItem.asShadow(getString(R.string.TGStoriesInfo)))
 
+        items.add(UItem.asHeader(getString(R.string.TGArchive)))
+        items.add(uCheck(Item.ARCHIVE_PASSCODE, getString(R.string.TGArchivePasscode), tgArchivePasscodeEnabled, searchable = false))
+        if (tgArchivePasscodeEnabled) {
+            if (TeslaArchive.canUseBiometrics()) {
+                items.add(uCheck(Item.ARCHIVE_BIOMETRICS, getString(R.string.TGArchiveBiometrics), tgArchiveUseBiometrics, searchable = false))
+            }
+            items.add(uButton(Item.ARCHIVE_CHANGE_PIN, getString(R.string.TGArchiveChangePin), searchable = false))
+        }
+        items.add(uCheck(Item.ARCHIVE_HIDDEN, getString(R.string.TGArchiveHidden), tgArchiveHidden, searchable = false))
+        if (tgArchiveHidden) {
+            items.add(uCheck(Item.ARCHIVE_SECRET_LONG_PRESS, getString(R.string.TGArchiveSecretLongPress), tgArchiveSecretLongPress, searchable = false))
+            items.add(uCheck(Item.ARCHIVE_SECRET_TAPS, getString(R.string.TGArchiveSecretTaps), tgArchiveSecretTaps, searchable = false))
+            items.add(uButton(Item.ARCHIVE_SECRET_WORD, getString(R.string.TGArchiveSecretWord),
+                value = if (tgArchiveSecretWord.isEmpty()) getString(R.string.TGArchiveSecretWordNone) else tgArchiveSecretWord,
+                showDivider = false, searchable = false))
+        }
+        items.add(UItem.asShadow(getString(R.string.TGArchiveInfo)))
+
         items.add(UItem.asHeader(getString(R.string.TGUsefulFeatures)))
+        items.add(uCheck(Item.BACKGROUND_WORK, getString(R.string.TGBackgroundWork), tgBackgroundWork, searchable = false))
+        items.add(uCheck(Item.LOCAL_PREMIUM, getString(R.string.TGLocalPremium), tgLocalPremium, searchable = false))
         items.add(uCheck(Item.DISABLE_ADS, getString(R.string.TGDisableAds), tgDisableAds, searchable = false))
-        items.add(UItem.asShadow(getString(R.string.TGDisableAdsInfo) + "\n" + getString(R.string.TGAccountsInfo)))
+        items.add(UItem.asShadow(getString(R.string.TGBackgroundWorkInfo) + "\n\n" + getString(R.string.TGLocalPremiumInfo) + "\n\n" + getString(R.string.TGDisableAdsInfo) + "\n" + getString(R.string.TGAccountsInfo)))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -104,6 +144,54 @@ class CustomizationPreferencesActivity : BasePreferencesActivity() {
             }
             Item.STORIES_ALWAYS_SHOW -> pickChats(true)
             Item.STORIES_NEVER_SHOW -> pickChats(false)
+            Item.ARCHIVE_PASSCODE -> {
+                if (tgArchivePasscodeEnabled) {
+                    TeslaArchive.requestUnlock(this) {
+                        tgArchivePasscodeEnabled = false
+                        TeslaArchive.setPin("")
+                        listView.adapter?.update(true)
+                    }
+                } else {
+                    TeslaArchive.setupPin(this) { ok ->
+                        if (ok) {
+                            tgArchivePasscodeEnabled = true
+                            listView.adapter?.update(true)
+                        }
+                    }
+                }
+            }
+            Item.ARCHIVE_BIOMETRICS -> toggleBooleanSettingAndRefresh(item) { tgArchiveUseBiometrics = it }
+            Item.ARCHIVE_CHANGE_PIN -> TeslaArchive.requestUnlock(this) {
+                TeslaArchive.setupPin(this) { }
+            }
+            Item.ARCHIVE_HIDDEN -> {
+                toggleBooleanSettingAndRefresh(item) { tgArchiveHidden = it }
+                for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+                    if (UserConfig.getInstance(a).isClientActivated) {
+                        org.telegram.messenger.MessagesController.getInstance(a).checkArchiveFolder()
+                    }
+                }
+            }
+            Item.ARCHIVE_SECRET_LONG_PRESS -> toggleBooleanSettingAndRefresh(item) { tgArchiveSecretLongPress = it }
+            Item.ARCHIVE_SECRET_TAPS -> toggleBooleanSettingAndRefresh(item) { tgArchiveSecretTaps = it }
+            Item.ARCHIVE_SECRET_WORD -> TeslaUi.showTextInputDialog(this, getString(R.string.TGArchiveSecretWord),
+                getString(R.string.TGArchiveSecretWordHint), tgArchiveSecretWord,
+                android.text.InputType.TYPE_CLASS_TEXT, 32) { word ->
+                tgArchiveSecretWord = word
+                listView.adapter?.update(true)
+            }
+            Item.BACKGROUND_WORK -> {
+                toggleBooleanSettingAndRefresh(item) { tgBackgroundWork = it }
+                TeslaKeepAlive.apply()
+            }
+            Item.LOCAL_PREMIUM -> {
+                toggleBooleanSettingAndRefresh(item) { tgLocalPremium = it }
+                for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+                    if (UserConfig.getInstance(a).isClientActivated) {
+                        NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.currentUserPremiumStatusChanged)
+                    }
+                }
+            }
             Item.DISABLE_ADS -> toggleBooleanSettingAndRefresh(item) { tgDisableAds = it }
             else -> {}
         }
