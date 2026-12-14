@@ -1585,4 +1585,20 @@
     <string name="TGLocalPremiumInfo">Local Premium is only visible to you on this phone: some Premium visuals unlock, but everything the Telegram server checks (other people seeing your Premium, large files, voice transcription and so on) won\'t work.</string>
     <string name="TGBackgroundWorkNotification">TeslaGram is working in the background</string>
     <string name="TGBackgroundWorkNotificationHint">Tap to hide this notification</string>
+    <string name="TGChatViewDeleted">View deleted</string>
+    <string name="TGChatExceptionSave">Saving exception</string>
+    <string name="TGChatExceptionRead">Reading exception</string>
+    <string name="TGChatExceptionTyping">Typing exception</string>
+    <string name="TGChatClearDeleted">Clear deleted</string>
+    <string name="TGChatClearDeletedConfirm">Deleted messages kept in this chat will be removed from this phone. This cannot be undone.</string>
+    <string name="TGChatClearDeletedButton">Clear</string>
+    <string name="TGChatDefault">Default</string>
+    <string name="TGChatNeverSave">Don\'t save</string>
+    <string name="TGChatAlwaysSave">Always save</string>
+    <string name="TGChatNeverRead">Never read</string>
+    <string name="TGChatAlwaysRead">Always read</string>
+    <string name="TGChatNeverTyping">Never show typing</string>
+    <string name="TGChatAlwaysTyping">Always show typing</string>
+    <string name="TGChatNoDeleted">No deleted messages were kept in this chat.</string>
+    <string name="TGChatDeletedMedia">Media</string>
 </resources>

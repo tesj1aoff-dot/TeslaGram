@@ -1538,4 +1538,20 @@
     <string name="TGLocalPremiumInfo">Локальный Premium видите только вы на этом телефоне: откроется часть оформления Premium, но всё, что проверяет сервер Telegram (видимость Premium для других, большие файлы, расшифровка голосовых и т. п.), работать не будет.</string>
     <string name="TGBackgroundWorkNotification">TeslaGram работает в фоне</string>
     <string name="TGBackgroundWorkNotificationHint">Нажмите, чтобы скрыть это уведомление</string>
+    <string name="TGChatViewDeleted">Посмотреть удалёнки</string>
+    <string name="TGChatExceptionSave">Исключение сохранения</string>
+    <string name="TGChatExceptionRead">Исключение нечиталки</string>
+    <string name="TGChatExceptionTyping">Исключение неписалки</string>
+    <string name="TGChatClearDeleted">Очистить удалёнки</string>
+    <string name="TGChatClearDeletedConfirm">Сохранённые удалённые сообщения этого чата будут стёрты с телефона. Это нельзя отменить.</string>
+    <string name="TGChatClearDeletedButton">Очистить</string>
+    <string name="TGChatDefault">По умолчанию</string>
+    <string name="TGChatNeverSave">Не сохранять</string>
+    <string name="TGChatAlwaysSave">Всегда сохранять</string>
+    <string name="TGChatNeverRead">Никогда не читать</string>
+    <string name="TGChatAlwaysRead">Всегда читать</string>
+    <string name="TGChatNeverTyping">Никогда не писать «печатает»</string>
+    <string name="TGChatAlwaysTyping">Всегда показывать «печатает»</string>
+    <string name="TGChatNoDeleted">В этом чате нет сохранённых удалённых сообщений.</string>
+    <string name="TGChatDeletedMedia">Медиа</string>
 </resources>

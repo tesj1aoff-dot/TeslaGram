@@ -29,6 +29,17 @@ public class NotificationsService extends Service {
         return START_STICKY;
     }
 
+    // TeslaGram: Android 15 limits "data sync" foreground services to ~6 hours a day;
+    // stop cleanly when the system says time is up instead of being killed
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        try {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        } catch (Throwable ignore) {
+        }
+        stopSelf();
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return null;

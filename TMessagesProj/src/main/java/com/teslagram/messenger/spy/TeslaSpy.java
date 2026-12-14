@@ -136,7 +136,10 @@ public final class TeslaSpy {
      * @return true if the messages must be kept (the caller then skips the deletion).
      */
     public boolean interceptDeleted(LongSparseArray<ArrayList<Integer>> deleted) {
-        if (!TeslaConfig.getTgSpySaveDeleted() || deleted == null || deleted.size() == 0) {
+        if (deleted == null || deleted.size() == 0) {
+            return false;
+        }
+        if (!TeslaConfig.getTgSpySaveDeleted() && !com.teslagram.messenger.TeslaExceptions.hasAlways(account, com.teslagram.messenger.TeslaExceptions.SAVE)) {
             return false;
         }
         final int deletedAt = now();
@@ -167,8 +170,24 @@ public final class TeslaSpy {
                 } finally {
                     if (cursor != null) cursor.dispose();
                 }
-                if (rows.isEmpty()) return;
-                queue.postRunnable(() -> saveDeletedRows(rows, deletedAt));
+                // per-chat "Исключение сохранения": chats that must not keep deleted messages are deleted for real
+                ArrayList<Object[]> keep = new ArrayList<>();
+                java.util.HashMap<Long, ArrayList<Integer>> drop = new java.util.HashMap<>();
+                for (Object[] row : rows) {
+                    long uid = (Long) row[0];
+                    if (com.teslagram.messenger.TeslaExceptions.shouldSave(account, uid)) {
+                        keep.add(row);
+                    } else {
+                        ArrayList<Integer> list = drop.get(uid);
+                        if (list == null) drop.put(uid, list = new ArrayList<>());
+                        list.add((Integer) row[1]);
+                    }
+                }
+                for (java.util.Map.Entry<Long, ArrayList<Integer>> entry : drop.entrySet()) {
+                    reallyDelete(entry.getKey(), entry.getValue());
+                }
+                if (keep.isEmpty()) return;
+                queue.postRunnable(() -> saveDeletedRows(keep, deletedAt));
             });
         }
         return true;
@@ -408,6 +427,65 @@ public final class TeslaSpy {
      * Forgets everything: the kept deleted messages are now really removed from the chats,
      * edit history, read dates and last online records are erased.
      */
+    /** Deletes messages from the local database and the open chat, as Telegram normally would. */
+    private void reallyDelete(long dialogId, ArrayList<Integer> ids) {
+        if (ids == null || ids.isEmpty()) return;
+        final boolean isChannel = dialogId < 0 && org.telegram.messenger.ChatObject.isChannel(org.telegram.messenger.MessagesController.getInstance(account).getChat(-dialogId));
+        final long key = isChannel ? dialogId : 0;
+        final MessagesStorage storage = MessagesStorage.getInstance(account);
+        storage.getStorageQueue().postRunnable(() -> {
+            ArrayList<Long> dialogIds = storage.markMessagesAsDeleted(key, ids, false, true, 0, 0);
+            storage.updateDialogsWithDeletedMessages(key, -key, ids, dialogIds);
+        });
+        AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.messagesDeleted, ids, -key, false));
+    }
+
+    /** A kept deleted message, for the "Посмотреть удалёнки" list. */
+    public static class DeletedEntry {
+        public int mid;
+        public int date;
+        public int deletedAt;
+        public String text;
+    }
+
+    /** Kept deleted messages of one chat, newest first. Callback runs on the UI thread. */
+    public void getDeleted(long dialogId, org.telegram.messenger.Utilities.Callback<ArrayList<DeletedEntry>> callback) {
+        queue.postRunnable(() -> {
+            ArrayList<DeletedEntry> result = new ArrayList<>();
+            try (Cursor c = db().getReadableDatabase().rawQuery("SELECT mid, date, deleted_at, text FROM deleted WHERE dialog_id = ? ORDER BY date DESC", new String[]{String.valueOf(dialogId)})) {
+                while (c.moveToNext()) {
+                    DeletedEntry e = new DeletedEntry();
+                    e.mid = c.getInt(0);
+                    e.date = c.getInt(1);
+                    e.deletedAt = c.getInt(2);
+                    e.text = c.getString(3);
+                    result.add(e);
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+            AndroidUtilities.runOnUIThread(() -> callback.run(result));
+        });
+    }
+
+    /** Forgets and really deletes the kept deleted messages of one chat. */
+    public void clearDialog(long dialogId, Runnable onDone) {
+        Set<Integer> set = deletedIndex.remove(dialogId);
+        final ArrayList<Integer> ids = set != null ? new ArrayList<>(set) : new ArrayList<>();
+        queue.postRunnable(() -> {
+            try {
+                db().getWritableDatabase().delete("deleted", "dialog_id = ?", new String[]{String.valueOf(dialogId)});
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+            reallyDelete(dialogId, ids);
+            AndroidUtilities.runOnUIThread(() -> {
+                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.teslaSpyChanged, dialogId);
+                if (onDone != null) onDone.run();
+            });
+        });
+    }
+
     public void clear(Runnable onDone) {
         final Map<Long, Set<Integer>> kept = new java.util.HashMap<>(deletedIndex);
         deletedIndex.clear();

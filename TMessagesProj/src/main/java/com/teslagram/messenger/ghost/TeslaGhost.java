@@ -5,6 +5,8 @@
 
 package com.teslagram.messenger.ghost;
 
+import com.teslagram.messenger.TeslaExceptions;
+
 import android.os.SystemClock;
 
 import com.teslagram.messenger.TeslaConfig;
@@ -106,10 +108,10 @@ public final class TeslaGhost {
         try {
             if (request instanceof TLRPC.TL_messages_readHistory) {
                 TLRPC.TL_messages_readHistory r = (TLRPC.TL_messages_readHistory) request;
-                return blockRead(dialogIdOf(r.peer)) ? null : request;
+                return blockRead(account, dialogIdOf(r.peer)) ? null : request;
             } else if (request instanceof TLRPC.TL_channels_readHistory) {
                 TLRPC.TL_channels_readHistory r = (TLRPC.TL_channels_readHistory) request;
-                return blockRead(r.channel != null ? -r.channel.channel_id : 0) ? null : request;
+                return blockRead(account, r.channel != null ? -r.channel.channel_id : 0) ? null : request;
             } else if (request instanceof TLRPC.TL_messages_readMessageContents
                     || request instanceof TLRPC.TL_channels_readMessageContents
                     || request instanceof TLRPC.TL_messages_readDiscussion
@@ -125,8 +127,13 @@ public final class TeslaGhost {
             } else if (request instanceof TL_stories.TL_stories_readStories
                     || request instanceof TL_stories.TL_stories_incrementStoryViews) {
                 return TeslaConfig.getTgGhostNoReadStories() ? null : request;
-            } else if (request instanceof TLRPC.TL_messages_setTyping
-                    || request instanceof TLRPC.TL_messages_setEncryptedTyping) {
+            } else if (request instanceof TLRPC.TL_messages_setTyping) {
+                // per-chat "неписалка" exception wins over the global switch
+                int mode = TeslaExceptions.get(account, TeslaExceptions.TYPING, dialogIdOf(((TLRPC.TL_messages_setTyping) request).peer));
+                if (mode == TeslaExceptions.NEVER) return null;
+                if (mode == TeslaExceptions.ALWAYS) return request;
+                return TeslaConfig.getTgGhostNoTyping() ? null : request;
+            } else if (request instanceof TLRPC.TL_messages_setEncryptedTyping) {
                 return TeslaConfig.getTgGhostNoTyping() ? null : request;
             } else if (request instanceof TL_account.updateStatus) {
                 if (TeslaConfig.getTgGhostNoOnline()) {
@@ -161,7 +168,11 @@ public final class TeslaGhost {
                 || request instanceof TLRPC.TL_messages_sendReaction;
     }
 
-    private static boolean blockRead(long dialogId) {
+    private static boolean blockRead(int account, long dialogId) {
+        // per-chat "нечиталка" exception wins over the global switch
+        int mode = TeslaExceptions.get(account, TeslaExceptions.READ, dialogId);
+        if (mode == TeslaExceptions.NEVER) return true;
+        if (mode == TeslaExceptions.ALWAYS) return false;
         if (!TeslaConfig.getTgGhostNoReadMessages()) {
             return false;
         }

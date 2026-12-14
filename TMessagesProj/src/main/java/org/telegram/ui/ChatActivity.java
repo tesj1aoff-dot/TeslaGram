@@ -4831,6 +4831,10 @@ public class ChatActivity extends BaseFragment implements
                         muteItem.openSwipeBack();
                     }
                 });
+                // TeslaGram: per-chat spy / ghost options, like AyuGram's
+                headerItem.lazilyAddSwipeBackItem(R.drawable.ic_tg_spy, null, "TeslaGram", () ->
+                        new com.teslagram.messenger.ui.TeslaChatMenu(ChatActivity.this, headerItem.getPopupLayout().getSwipeBack(),
+                                currentAccount, dialog_id, themeDelegate, () -> headerItem.toggleSubMenu()).view);
                 muteItemGap = headerItem.lazilyAddColoredGap();
             }
             if (currentChat != null) {
@@ -35389,6 +35393,30 @@ public class ChatActivity extends BaseFragment implements
                 popupY = Utilities.clamp(popupY, maxY, minY);
             } else {
                 popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
+            }
+            // TeslaGram: iPhone style — the menu never covers the message: it goes right under it
+            // (or right above it when there is no room below) and lines up with the message's side
+            if (com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle() && !isInsideContainer && v instanceof ChatMessageCell && height < totalHeight) {
+                ChatMessageCell iosCell = (ChatMessageCell) v;
+                int menuH = scrimPopupContainerLayout.getMeasuredHeight();
+                int menuW = scrimPopupContainerLayout.getMeasuredWidth();
+                int bubbleTop = (int) (chatListView.getY() + v.getTop() + iosCell.getBackgroundDrawableTop());
+                int bubbleBottom = (int) (chatListView.getY() + v.getTop() + iosCell.getBackgroundDrawableBottom());
+                int gap = dp(4);
+                int screenBottom = totalHeight - dp(8);
+                if (bubbleBottom + gap + menuH <= screenBottom) {
+                    popupY = bubbleBottom + gap - backgroundPaddings.top;
+                } else if (bubbleTop - gap - menuH >= minY) {
+                    popupY = bubbleTop - gap - menuH + backgroundPaddings.bottom;
+                }
+                MessageObject iosMessage = iosCell.getMessageObject();
+                if (iosMessage != null && iosMessage.isOutOwner()) {
+                    popupX = v.getLeft() + iosCell.getBackgroundDrawableRight() - menuW + backgroundPaddings.right;
+                } else {
+                    popupX = v.getLeft() + iosCell.getBackgroundDrawableLeft() - backgroundPaddings.left;
+                }
+                popupX = Math.max(dp(6), Math.min(popupX, chatListView.getMeasuredWidth() - dp(6) - menuW));
+                maxY = Math.max(maxY, popupY);
             }
             final int finalPopupX = popupX;
             final int finalPopupY = popupY;

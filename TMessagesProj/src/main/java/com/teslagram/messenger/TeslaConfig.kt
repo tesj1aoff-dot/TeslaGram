@@ -70,7 +70,7 @@ var tgArchiveSecretTaps by BooleanPref(true)
 var tgArchiveSecretWord by StringPref("")
 
 // ---- Useful functions ----
-var tgBackgroundWork by BooleanPref(false)
+var tgBackgroundWork by BooleanPref(true)
 var tgLocalPremium by BooleanPref(false)
 var tgDisableAds by BooleanPref(true)
 
