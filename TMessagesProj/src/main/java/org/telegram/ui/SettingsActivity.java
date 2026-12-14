@@ -854,7 +854,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
         // TeslaGram: our own settings, next to exteraGram's
-        items.add(SettingCell.Factory.of(-2, 0xFF2973FF, 0xFF0D1F73, R.drawable.ic_teslagram_bolt, getString(R.string.TeslaGramPreferences)));
+        items.add(SettingCell.Factory.of(-2, 0xFF110F1F, 0xFF110F1F, R.drawable.ic_teslagram_icon, getString(R.string.TeslaGramPreferences)));
 
         items.add(UItem.asShadow(null));
 

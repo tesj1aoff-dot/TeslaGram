@@ -38,7 +38,7 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
         headerSettingsCell = HeaderSettingsCell(
             context,
             getString(R.string.exteraAppName),
-            R.drawable.ic_teslagram_bolt,
+            R.drawable.ic_teslagram_icon,
             R.color.ic_teslagram_background,
             // Attribution required by exteraGram's ADDITIONAL_TERMS.md, section 1
             getString(R.string.TeslaGramBasedOn),
