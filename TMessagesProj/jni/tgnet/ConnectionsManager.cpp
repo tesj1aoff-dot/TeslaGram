@@ -142,57 +142,24 @@ ConnectionsManager::~ConnectionsManager() {
 }
 
 ConnectionsManager& ConnectionsManager::getInstance(int32_t instanceNum) {
-    switch (instanceNum) {
-        case 0:
-            static ConnectionsManager instance0(0);
-            return instance0;
-        case 1:
-            static ConnectionsManager instance1(1);
-            return instance1;
-        case 2:
-            static ConnectionsManager instance2(2);
-            return instance2;
-        case 3:
-            static ConnectionsManager instance3(3);
-            return instance3;
-        case 4:
-            static ConnectionsManager instance4(4);
-            return instance4;
-        case 5:
-            static ConnectionsManager instance5(5);
-            return instance5;
-        case 6:
-            static ConnectionsManager instance6(6);
-            return instance6;
-        case 7:
-            static ConnectionsManager instance7(7);
-            return instance7;
-        case 8:
-            static ConnectionsManager instance8(8);
-            return instance8;
-        case 9:
-            static ConnectionsManager instance9(9);
-            return instance9;
-        case 10:
-            static ConnectionsManager instance10(10);
-            return instance10;
-        case 11:
-            static ConnectionsManager instance11(11);
-            return instance11;
-        case 12:
-            static ConnectionsManager instance12(12);
-            return instance12;
-        case 13:
-            static ConnectionsManager instance13(13);
-            return instance13;
-        case 14:
-            static ConnectionsManager instance14(14);
-            return instance14;
-        case 15:
-        default:
-            static ConnectionsManager instance15(15);
-            return instance15;
+    // TeslaGram: up to MAX_ACCOUNT_COUNT accounts (the original switch only knew 16,
+    // so accounts 16+ all shared instance 15 and the app crashed)
+    static ConnectionsManager *instances[MAX_ACCOUNT_COUNT] = {};
+    static pthread_mutex_t instancesMutex = PTHREAD_MUTEX_INITIALIZER;
+    if (instanceNum < 0 || instanceNum >= MAX_ACCOUNT_COUNT) {
+        instanceNum = MAX_ACCOUNT_COUNT - 1;
     }
+    ConnectionsManager *instance = __atomic_load_n(&instances[instanceNum], __ATOMIC_ACQUIRE);
+    if (instance == nullptr) {
+        pthread_mutex_lock(&instancesMutex);
+        instance = instances[instanceNum];
+        if (instance == nullptr) {
+            instance = new ConnectionsManager(instanceNum);
+            __atomic_store_n(&instances[instanceNum], instance, __ATOMIC_RELEASE);
+        }
+        pthread_mutex_unlock(&instancesMutex);
+    }
+    return *instance;
 }
 
 int ConnectionsManager::callEvents(int64_t now) {
