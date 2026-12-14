@@ -74,18 +74,21 @@ jobs:
           gradle-version: '9.4.1'
           validate-wrappers: false
 
-      - name: Install Android NDK, CMake 4 and Ninja
+      - name: Install Android NDK and CMake
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;36.0.0" > /dev/null
-          python -m pip install --quiet "cmake>=4,<5" ninja
-          CMAKE_DATA=$(python -c "import cmake,os;print(os.path.join(os.path.dirname(cmake.__file__),'data'))")
-          NINJA_BIN=$(python -c "import ninja,os;print(os.path.join(ninja.BIN_DIR,'ninja'))")
-          cp "$NINJA_BIN" "$CMAKE_DATA/bin/ninja"
-          "$CMAKE_DATA/bin/cmake" --version | head -1
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          # The project needs CMake 4+ from the Android SDK (upstream CMake lacks AndroidNdkModules)
+          CMAKE_PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'cmake;4\.[0-9.]+' | sort -t';' -k2 -V | tail -1)
+          [ -n "$CMAKE_PKG" ] || { echo "::error::No CMake 4.x in sdkmanager"; exit 1; }
+          echo "Using $CMAKE_PKG"
+          "$SDKM" "ndk;29.0.14206865" "build-tools;36.0.0" "$CMAKE_PKG" > /dev/null
+          CMAKE_DIR="$ANDROID_HOME/cmake/${CMAKE_PKG#cmake;}"
+          "$CMAKE_DIR/bin/cmake" --version | head -1
+          ls "$CMAKE_DIR/bin"
           {
             echo "sdk.dir=$ANDROID_HOME"
-            echo "cmake.dir=$CMAKE_DATA"
+            echo "cmake.dir=$CMAKE_DIR"
             echo "python.build=$(which python)"
           } > local.properties
           cat local.properties
