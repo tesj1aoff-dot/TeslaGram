@@ -111,7 +111,12 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         if (info != null) {
             sb.append(" (").append(PackageInfoCompat.getLongVersionCode(info)).append(")");
         }
+        // TeslaGram: attribution required by exteraGram's ADDITIONAL_TERMS.md, section 1
+        String upstreamUrl = LocaleController.getString(R.string.TeslaGramUpstreamUrl);
+        sb.append("\n").append(LocaleController.getString(R.string.TeslaGramBasedOn));
+        sb.append("\n").append(upstreamUrl.replace("https://", ""));
         subtitleTextView.setText(sb);
+        subtitleTextView.setOnClickListener(v -> org.telegram.messenger.browser.Browser.openUrl(context, upstreamUrl));
         subtitleTextView.setGravity(Gravity.CENTER);
         subtitleTextView.setLines(0);
         subtitleTextView.setMaxLines(0);

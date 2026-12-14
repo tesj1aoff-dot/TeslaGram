@@ -1,0 +1,133 @@
+name: Build TeslaGram
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          df -h /
+
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Check out submodules
+        run: |
+          for i in 1 2 3; do
+            git submodule update --init --recursive --depth=1 --jobs 8 && break
+            echo "Shallow submodule fetch failed (try $i), retrying..."
+            git submodule update --init --recursive --jobs 8 && break
+            sleep 15
+          done
+          git submodule status --recursive | grep '^-' && { echo "Some submodules are missing"; exit 1; } || true
+
+      - name: Check secrets
+        env:
+          TG_APP_ID: ${{ secrets.TG_APP_ID }}
+          TG_APP_HASH: ${{ secrets.TG_APP_HASH }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$TG_APP_ID" ] && missing="$missing TG_APP_ID"
+          [ -z "$TG_APP_HASH" ] && missing="$missing TG_APP_HASH"
+          [ -z "$KEYSTORE_PASSWORD" ] && missing="$missing KEYSTORE_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (Settings -> Secrets and variables -> Actions)"
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android NDK, CMake 4 and Ninja
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;36.0.0" > /dev/null
+          python -m pip install --quiet "cmake>=4,<5" ninja
+          CMAKE_DATA=$(python -c "import cmake,os;print(os.path.join(os.path.dirname(cmake.__file__),'data'))")
+          NINJA_BIN=$(python -c "import ninja,os;print(os.path.join(ninja.BIN_DIR,'ninja'))")
+          cp "$NINJA_BIN" "$CMAKE_DATA/bin/ninja"
+          "$CMAKE_DATA/bin/cmake" --version | head -1
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "cmake.dir=$CMAKE_DATA"
+            echo "python.build=$(which python)"
+          } > local.properties
+          cat local.properties
+
+      - name: Write API keys
+        env:
+          TG_APP_ID: ${{ secrets.TG_APP_ID }}
+          TG_APP_HASH: ${{ secrets.TG_APP_HASH }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          {
+            echo "APP_ID = $TG_APP_ID"
+            echo "APP_HASH = \"$TG_APP_HASH\""
+            echo "MAPS_V2_API = none"
+            echo "SIGNING_KEY_PASSWORD = $KEYSTORE_PASSWORD"
+            echo "SIGNING_KEY_ALIAS = teslagram"
+            echo "SIGNING_KEY_STORE_PASSWORD = $KEYSTORE_PASSWORD"
+          } > API_KEYS
+
+      - name: Build APK (full, arm64)
+        run: |
+          ./gradlew :TMessagesProj:assembleFullArm64Debug \
+            --stacktrace --no-configuration-cache \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
+
+      - name: Collect APK
+        id: apk
+        run: |
+          APK=$(find TMessagesProj/build/outputs/apk -name '*.apk' | head -1)
+          [ -n "$APK" ] || { echo "::error::APK not found"; exit 1; }
+          VERSION=$(grep '^APP_VERSION_NAME=' gradle.properties | cut -d= -f2)
+          OUT="TeslaGram-${VERSION}-build${{ github.run_number }}-arm64.apk"
+          cp "$APK" "$OUT"
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          ls -la "$OUT"
+
+      - name: Upload APK as build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TeslaGram-arm64
+          path: ${{ steps.apk.outputs.file }}
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: TeslaGram ${{ steps.apk.outputs.version }} (build ${{ github.run_number }})
+          body: |
+            Automatic build from commit ${{ github.sha }}.
+            Based on exteraGram: https://github.com/exteraSquad/exteraGram
+          files: ${{ steps.apk.outputs.file }}
+          prerelease: true

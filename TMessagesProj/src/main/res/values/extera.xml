@@ -12,7 +12,9 @@
 -->
 
 <resources>
-    <string name="exteraAppName" translatable="false">exteraGram</string>
+    <string name="exteraAppName" translatable="false">TeslaGram</string>
+    <string name="TeslaGramBasedOn">Based on exteraGram</string>
+    <string name="TeslaGramUpstreamUrl" translatable="false">https://github.com/exteraSquad/exteraGram</string>
     <string name="Preferences">exteraGram Preferences</string>
 
     <!-- Main Menu -->

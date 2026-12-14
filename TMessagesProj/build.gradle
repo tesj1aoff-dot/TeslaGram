@@ -158,7 +158,9 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("config/exteraGram.jks")
+            // TeslaGram: our own key (PKCS12). Its password lives only in the GitHub secret KEYSTORE_PASSWORD.
+            storeFile file("config/teslagram.p12")
+            storeType "pkcs12"
             storePassword localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
             keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
             keyPassword localProperties.getProperty("SIGNING_KEY_PASSWORD")
@@ -297,7 +299,7 @@ androidComponents {
         def baseVersionCode = android.defaultConfig.versionCode
 
         variant.outputs.each { output ->
-            output.outputFileName.set("exteraGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
+            output.outputFileName.set("TeslaGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
             output.versionCode.set(baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode)
         }
     }

@@ -74,7 +74,17 @@ public class UpdaterUtils {
     @SuppressLint("StaticFieldLeak")
     private static AlertDialog dialog;
 
+    private static final boolean TESLAGRAM_DISABLE_UPSTREAM_UPDATES = true;
+
     public static void getAppUpdate(Utilities.Callback2<TLRPC.TL_help_appUpdate, TLRPC.TL_error> callback) {
+        // TeslaGram: exteraGram's update channel ships exteraGram builds, not ours.
+        // Report "no update" until TeslaGram has its own update source.
+        if (TESLAGRAM_DISABLE_UPSTREAM_UPDATES) {
+            var error = new TLRPC.TL_error();
+            error.text = "NO_UPDATE_METADATA";
+            callback.run(new TLRPC.TL_help_appUpdate(), error);
+            return;
+        }
         RemoteUtils.getMessages((res, err) -> {
             if (err != null || res == null) {
                 callback.run(null, err);
