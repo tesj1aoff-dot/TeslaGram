@@ -13,6 +13,9 @@
 
 <resources>
     <string name="exteraAppName" translatable="false">TeslaGram</string>
+    <string name="TeslaGramPreferences">Настройки TeslaGram</string>
+    <string name="TeslaGramFeatures">Функции TeslaGram</string>
+    <string name="TeslaGramFeaturesSoon">Здесь будут собственные функции TeslaGram.</string>
     <string name="TeslaGramBasedOn">Основано на exteraGram</string>
     <string name="Preferences">Настройки exteraGram</string>
 

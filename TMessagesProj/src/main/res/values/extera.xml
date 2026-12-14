@@ -13,6 +13,9 @@
 
 <resources>
     <string name="exteraAppName" translatable="false">TeslaGram</string>
+    <string name="TeslaGramPreferences">TeslaGram Preferences</string>
+    <string name="TeslaGramFeatures">TeslaGram features</string>
+    <string name="TeslaGramFeaturesSoon">TeslaGram\'s own features will appear here.</string>
     <string name="TeslaGramBasedOn">Based on exteraGram</string>
     <string name="TeslaGramUpstreamUrl" translatable="false">https://github.com/exteraSquad/exteraGram</string>
     <string name="Preferences">exteraGram Preferences</string>

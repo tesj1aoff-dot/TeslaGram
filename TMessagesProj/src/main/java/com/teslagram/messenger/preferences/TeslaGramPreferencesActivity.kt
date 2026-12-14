@@ -1,0 +1,78 @@
+/*
+ TeslaGram — a fork of exteraGram (https://github.com/exteraSquad/exteraGram).
+ Licensed under the GNU GPL v. 3 or later.
+*/
+
+package com.teslagram.messenger.preferences
+
+import android.content.Context
+import android.view.View
+import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.preferences.MainPreferencesActivity
+import com.exteragram.messenger.preferences.components.HeaderSettingsCell
+import org.telegram.messenger.LocaleController.getString
+import org.telegram.messenger.R
+import org.telegram.messenger.browser.Browser
+import org.telegram.ui.Components.UItem
+import org.telegram.ui.Components.UniversalAdapter
+import java.util.ArrayList
+
+/** "TeslaGram Preferences": the home of TeslaGram's own features. */
+class TeslaGramPreferencesActivity : BasePreferencesActivity() {
+
+    enum class Item {
+        HEADER_CELL,
+        EXTERAGRAM_SETTINGS,
+        SOURCE_CODE,
+        UPSTREAM_SOURCE;
+
+        val id: Int = ordinal + 1
+    }
+
+    private lateinit var headerSettingsCell: HeaderSettingsCell
+
+    override fun getTitle(): String = getString(R.string.TeslaGramPreferences)
+    override fun needHideTitle(): Boolean = true
+
+    override fun createView(context: Context): View {
+        headerSettingsCell = HeaderSettingsCell(
+            context,
+            getString(R.string.exteraAppName),
+            R.drawable.ic_teslagram_bolt,
+            R.color.ic_teslagram_background,
+            // Attribution required by exteraGram's ADDITIONAL_TERMS.md, section 1
+            getString(R.string.TeslaGramBasedOn),
+            UPSTREAM_URL,
+        )
+        fragmentView = super.createView(context)
+        if (parentLayout?.isRightLayout == true) actionBar.setBackButtonImage(R.drawable.ic_ab_close)
+        return fragmentView
+    }
+
+    override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(UItem.asCustomShadow(headerSettingsCell, 222).setId(Item.HEADER_CELL.id))
+
+        items.add(UItem.asHeader(getString(R.string.TeslaGramFeatures)))
+        items.add(uButton(Item.EXTERAGRAM_SETTINGS, getString(R.string.Preferences), R.drawable.msg_settings, searchable = false))
+        items.add(UItem.asShadow(getString(R.string.TeslaGramFeaturesSoon)))
+
+        items.add(UItem.asHeader(getString(R.string.Links)))
+        items.add(uButton(Item.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_link, "GitHub", searchable = false))
+        items.add(uButton(Item.UPSTREAM_SOURCE, getString(R.string.TeslaGramBasedOn), R.drawable.msg_info, "exteraGram", showDivider = false, searchable = false))
+        items.add(UItem.asShadow())
+    }
+
+    override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        when (Item.entries.getOrNull(item.id - 1)) {
+            Item.EXTERAGRAM_SETTINGS -> presentFragment(MainPreferencesActivity())
+            Item.SOURCE_CODE -> Browser.openUrl(parentActivity, SOURCE_URL)
+            Item.UPSTREAM_SOURCE -> Browser.openUrl(parentActivity, UPSTREAM_URL)
+            else -> {}
+        }
+    }
+
+    companion object {
+        const val SOURCE_URL = "https://github.com/tesj1aoff-dot/TeslaGram"
+        const val UPSTREAM_URL = "https://github.com/exteraSquad/exteraGram"
+    }
+}

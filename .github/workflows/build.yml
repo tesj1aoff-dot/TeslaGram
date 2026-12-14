@@ -37,7 +37,9 @@ jobs:
             git submodule update --init --recursive --jobs 8 && break
             sleep 15
           done
-          git submodule status --recursive | grep '^-' && { echo "Some submodules are missing"; exit 1; } || true
+          # submodules marked update=none (e.g. quickjs/test262) are skipped on purpose
+          missing=$(git submodule status --recursive | grep '^-' | grep -v '/test262' || true)
+          if [ -n "$missing" ]; then echo "$missing"; echo "::error::Some submodules are missing"; exit 1; fi
 
       - name: Check secrets
         env:

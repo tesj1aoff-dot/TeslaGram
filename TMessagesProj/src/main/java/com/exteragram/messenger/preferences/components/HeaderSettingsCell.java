@@ -55,16 +55,26 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
     private Path shapePath;
 
     public HeaderSettingsCell(Context context) {
+        // exteraGram section of TeslaGram: shows exteraGram's own name, icon and version
+        this(context, "exteraGram", R.drawable.ic_foreground, R.color.ic_background, null, null);
+    }
+
+    /**
+     * TeslaGram: header with a custom title, icon and background.
+     * extraLine/extraUrl add a clickable line under the version (used for the exteraGram attribution).
+     */
+    public HeaderSettingsCell(Context context, String title, int iconRes, int backgroundColorRes, @Nullable String extraLine, @Nullable String extraUrl) {
         super(context);
 
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER);
 
-        Drawable arrow = ContextCompat.getDrawable(context, R.drawable.ic_foreground).mutate();
+        boolean customIcon = iconRes != R.drawable.ic_foreground;
+        Drawable arrow = ContextCompat.getDrawable(context, iconRes).mutate();
         Theme.ThemeInfo theme = Theme.getActiveTheme();
-        int color = ContextCompat.getColor(context, R.color.ic_background);
+        int color = ContextCompat.getColor(context, backgroundColorRes);
 
-        if (theme.isMonet() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (!customIcon && theme.isMonet() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             color = MonetUtils.getColor(theme.isDark() ? "a2_800" : "a1_100");
             arrow = ContextCompat.getDrawable(context, R.drawable.ic_foreground_solid).mutate();
             arrow.setColorFilter(new PorterDuffColorFilter(MonetUtils.getColor(theme.isDark() ? "a1_200" : "a1_700"), PorterDuff.Mode.MULTIPLY));
@@ -88,7 +98,7 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         titleTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         titleTextView.setTypeface(AndroidUtilities.bold());
         titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
-        titleTextView.setText(LocaleController.getString(R.string.exteraAppName));
+        titleTextView.setText(title);
         titleTextView.setLines(1);
         titleTextView.setMaxLines(1);
         titleTextView.setSingleLine(true);
@@ -111,12 +121,13 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         if (info != null) {
             sb.append(" (").append(PackageInfoCompat.getLongVersionCode(info)).append(")");
         }
-        // TeslaGram: attribution required by exteraGram's ADDITIONAL_TERMS.md, section 1
-        String upstreamUrl = LocaleController.getString(R.string.TeslaGramUpstreamUrl);
-        sb.append("\n").append(LocaleController.getString(R.string.TeslaGramBasedOn));
-        sb.append("\n").append(upstreamUrl.replace("https://", ""));
+        if (extraLine != null) {
+            sb.append("\n").append(extraLine);
+        }
         subtitleTextView.setText(sb);
-        subtitleTextView.setOnClickListener(v -> org.telegram.messenger.browser.Browser.openUrl(context, upstreamUrl));
+        if (extraUrl != null) {
+            subtitleTextView.setOnClickListener(v -> org.telegram.messenger.browser.Browser.openUrl(context, extraUrl));
+        }
         subtitleTextView.setGravity(Gravity.CENTER);
         subtitleTextView.setLines(0);
         subtitleTextView.setMaxLines(0);

@@ -853,6 +853,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
+        // TeslaGram: our own settings, next to exteraGram's
+        items.add(SettingCell.Factory.of(-2, 0xFF2973FF, 0xFF0D1F73, R.drawable.ic_teslagram_bolt, getString(R.string.TeslaGramPreferences)));
 
         items.add(UItem.asShadow(null));
 
@@ -993,6 +995,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         switch (item.id) {
             case -1:
                 presentSettingFragment(new MainPreferencesActivity());
+                break;
+            case -2:
+                presentSettingFragment(new com.teslagram.messenger.preferences.TeslaGramPreferencesActivity());
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
@@ -1544,7 +1549,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     item.subtext,
                     item.textValue
                 );
-                cell.getIconView().setScaleType(item.id == -1 ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
+                cell.getIconView().setScaleType(item.id == -1 || item.id == -2 ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
             }
 
             public static UItem of(int id, int iconColorTop, int iconColorBottom, int icon, CharSequence title) {
