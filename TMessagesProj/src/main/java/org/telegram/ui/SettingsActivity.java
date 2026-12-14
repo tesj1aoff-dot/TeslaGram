@@ -1407,6 +1407,16 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             updateColors();
         }
 
+        // TeslaGram: full-colour icons (our app icon) must not be tinted white
+        private boolean keepIconColors;
+
+        public void setKeepIconColors(boolean keep) {
+            if (keepIconColors != keep) {
+                keepIconColors = keep;
+                updateColors();
+            }
+        }
+
         @Override
         public void updateColors() {
             titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
@@ -1416,7 +1426,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             var shouldApplyMonet = Theme.isCurrentThemeMonet();
             var monetColor = Theme.getColor(Theme.key_chats_actionIcon);
-            if (hasBackground) {
+            if (hasBackground && !keepIconColors) {
                 iconView.setColorFilter(shouldApplyMonet ? monetColor : Color.WHITE, PorterDuff.Mode.SRC_IN);
             } else {
                 iconView.clearColorFilter();
@@ -1550,6 +1560,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     item.textValue
                 );
                 cell.getIconView().setScaleType(item.id == -1 || item.id == -2 ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
+                cell.setKeepIconColors(item.id == -2);
             }
 
             public static UItem of(int id, int iconColorTop, int iconColorBottom, int icon, CharSequence title) {

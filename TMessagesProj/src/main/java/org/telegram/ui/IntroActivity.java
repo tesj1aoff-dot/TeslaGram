@@ -791,13 +791,26 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             loadTexture(R.drawable.intro_powerful_star, 18);
             loadTexture(R.drawable.intro_private_door, 19);
             loadTexture(R.drawable.intro_private_screw, 20);
-            loadTexture(R.drawable.intro_etg_arrow, 21);
+            // TeslaGram: our icon (already contains the plane) instead of exteraGram's red circle + arrow
             loadTexture(v -> {
-                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                paint.setColor(ContextCompat.getColor(ApplicationLoader.applicationContext, R.color.ic_background));
+                int size = AndroidUtilities.dp(ICON_HEIGHT_DP);
+                return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            }, 21);
+            loadTexture(v -> {
                 int size = AndroidUtilities.dp(ICON_HEIGHT_DP);
                 Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
                 Canvas c = new Canvas(bm);
+                Bitmap icon = android.graphics.BitmapFactory.decodeResource(ApplicationLoader.applicationContext.getResources(), R.drawable.ic_teslagram_icon);
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                if (icon != null) {
+                    android.graphics.Matrix m = new android.graphics.Matrix();
+                    m.setScale(size / (float) icon.getWidth(), size / (float) icon.getHeight());
+                    android.graphics.BitmapShader shader = new android.graphics.BitmapShader(icon, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP);
+                    shader.setLocalMatrix(m);
+                    paint.setShader(shader);
+                } else {
+                    paint.setColor(ContextCompat.getColor(ApplicationLoader.applicationContext, R.color.ic_teslagram_background));
+                }
                 c.drawCircle(size / 2f, size / 2f, size / 2f, paint);
                 return bm;
             }, 22);

@@ -195,6 +195,11 @@ android {
         release {
             jniDebuggable false
             signingConfig signingConfigs.release
+            // TeslaGram: the Firebase project belongs to exteraGram, never upload our symbols there
+            firebaseCrashlytics {
+                mappingFileUploadEnabled false
+                nativeSymbolUploadEnabled false
+            }
             minifyEnabled true
             shrinkResources true
             multiDexEnabled true

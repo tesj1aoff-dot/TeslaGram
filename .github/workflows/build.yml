@@ -108,12 +108,12 @@ jobs:
             echo "SIGNING_KEY_STORE_PASSWORD = $KEYSTORE_PASSWORD"
           } > API_KEYS
 
-      - name: Build APK (full, arm64)
+      - name: Build APK (full, arm64, release)
         run: |
           # Maven Central sometimes answers 429 (rate limit) while downloading dependencies:
           # retry a few times, already downloaded files stay in the Gradle cache.
           for attempt in 1 2 3; do
-            if gradle :TMessagesProj:assembleFullArm64Debug \
+            if gradle :TMessagesProj:assembleFullArm64Release \
                 --stacktrace --no-configuration-cache \
                 -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-build.log; then
               exit 0
