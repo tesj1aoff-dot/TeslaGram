@@ -478,7 +478,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
     }
 
-    @Override
     // TeslaGram: iPhone-style message menu — slide the finger to an action and release
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -495,6 +494,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         return super.dispatchTouchEvent(ev);
     }
 
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         isActive = true;
         activeInstanceCount++;
