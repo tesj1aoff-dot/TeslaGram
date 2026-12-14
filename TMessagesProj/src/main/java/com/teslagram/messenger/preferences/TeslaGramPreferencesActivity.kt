@@ -24,6 +24,7 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
         HEADER_CELL,
         VISUAL,
         GHOST,
+        SPY,
         CUSTOMIZATION,
         EXTERAGRAM_SETTINGS,
         SOURCE_CODE,
@@ -58,6 +59,7 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asHeader(getString(R.string.TGCategories)))
         items.add(uButton(Item.VISUAL, getString(R.string.TGVisual), R.drawable.msg_customize, searchable = false))
         items.add(uButton(Item.GHOST, getString(R.string.TGGhostMode), R.drawable.ic_tg_ghost, searchable = false))
+        items.add(uButton(Item.SPY, getString(R.string.TGSpy), R.drawable.ic_tg_spy, searchable = false))
         items.add(uButton(Item.CUSTOMIZATION, getString(R.string.TGCustomization), R.drawable.msg_palette, showDivider = false, searchable = false))
         items.add(UItem.asShadow())
 
@@ -74,6 +76,7 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
         when (Item.entries.getOrNull(item.id - 1)) {
             Item.VISUAL -> presentFragment(VisualPreferencesActivity())
             Item.GHOST -> presentFragment(GhostPreferencesActivity())
+            Item.SPY -> presentFragment(SpyPreferencesActivity())
             Item.CUSTOMIZATION -> presentFragment(CustomizationPreferencesActivity())
             Item.EXTERAGRAM_SETTINGS -> presentFragment(MainPreferencesActivity())
             Item.SOURCE_CODE -> Browser.openUrl(parentActivity, SOURCE_URL)

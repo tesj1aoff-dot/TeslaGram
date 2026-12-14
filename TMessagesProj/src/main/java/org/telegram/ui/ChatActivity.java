@@ -1497,6 +1497,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_IMPORT_SETTINGS = 207;
     private final static int OPTION_PLUGINS_ITEMS = 208;
     private final static int OPTION_GO_TO_POST = 209;
+    private final static int OPTION_TESLA_EDIT_HISTORY = 300; // TeslaGram spy
 
     private final Client client = new Client.Builder().build();
 
@@ -3252,6 +3253,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.didLoadSendAsPeers)
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
+            .add(NotificationCenter.teslaSpyChanged)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -24764,6 +24766,18 @@ public class ChatActivity extends BaseFragment implements
             if (updated && chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged(false);
             }
+        } else if (id == NotificationCenter.teslaSpyChanged) {
+            // TeslaGram spy: messages of this chat were marked as deleted, re-measure them
+            long changedDialog = args.length > 0 && args[0] instanceof Long ? (Long) args[0] : 0L;
+            if ((changedDialog == 0 || changedDialog == dialog_id) && chatAdapter != null) {
+                for (int i = 0; i < messages.size(); i++) {
+                    MessageObject mo = messages.get(i);
+                    if (mo != null && com.teslagram.messenger.spy.TeslaSpy.isDeleted(mo)) {
+                        mo.forceUpdate = true;
+                        chatAdapter.updateRowWithMessageObject(mo, false, false);
+                    }
+                }
+            }
         } else if (id == NotificationCenter.messagesDeleted) {
             boolean scheduled = (Boolean) args[2];
             if (scheduled != (chatMode == MODE_SCHEDULED)) {
@@ -36356,6 +36370,10 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                 });
+                break;
+            }
+            case OPTION_TESLA_EDIT_HISTORY: {
+                com.teslagram.messenger.ui.TeslaSpyUi.showEditHistory(this, selectedObject);
                 break;
             }
             case OPTION_HISTORY: {
@@ -50165,6 +50183,12 @@ public class ChatActivity extends BaseFragment implements
                 items.add(LocaleController.getString(R.string.Generate));
                 options.add(OPTION_GENERATE);
                 icons.add(R.drawable.ai_chat);
+            }
+            if (com.teslagram.messenger.TeslaConfig.getTgSpySaveEdits() && selectedObject.messageOwner != null
+                    && (selectedObject.messageOwner.flags & TLRPC.MESSAGE_FLAG_EDITED) != 0 && !selectedObject.messageOwner.edit_hide) {
+                items.add(LocaleController.getString(R.string.TGEditHistory));
+                options.add(OPTION_TESLA_EDIT_HISTORY);
+                icons.add(R.drawable.msg_edit);
             }
             if (!selectedObject.isSponsored() && ExteraConfig.getShowDetailsButton()) {
                 items.add(LocaleController.getString(R.string.Details));

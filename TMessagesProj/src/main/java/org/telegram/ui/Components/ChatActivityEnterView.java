@@ -7935,8 +7935,34 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
+    private boolean teslaReplyGuardPassed; // TeslaGram spy: reply-to-deleted warning already answered
+
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
         if (offerRichDraftConversion()) {
+            return true;
+        }
+        // TeslaGram spy: warn before replying to a message the other side has deleted
+        if (!teslaReplyGuardPassed && parentFragment != null && replyingMessageObject != null
+                && com.teslagram.messenger.TeslaConfig.getTgSpyReplyToDeletedWarning()
+                && com.teslagram.messenger.spy.TeslaSpy.isDeleted(replyingMessageObject)) {
+            final MessageObject deletedMessage = replyingMessageObject;
+            com.teslagram.messenger.ui.TeslaSpyUi.askReplyToDeleted(parentFragment, withQuote -> {
+                if (withQuote && messageEditText != null && deletedMessage.messageText != null) {
+                    String quote = deletedMessage.messageText.toString().trim();
+                    if (!quote.isEmpty() && messageEditText.getText() != null) {
+                        android.text.Editable editable = messageEditText.getText();
+                        editable.insert(0, quote + "\n");
+                        QuoteSpan.putQuoteToEditable(editable, 0, quote.length(), false);
+                    }
+                }
+                parentFragment.hideFieldPanel(false);
+                teslaReplyGuardPassed = true;
+                try {
+                    sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, allowConfirm);
+                } finally {
+                    teslaReplyGuardPassed = false;
+                }
+            });
             return true;
         }
         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();

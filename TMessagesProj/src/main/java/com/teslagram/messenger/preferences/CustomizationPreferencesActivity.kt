@@ -8,7 +8,11 @@ package com.teslagram.messenger.preferences
 import android.view.View
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import com.teslagram.messenger.stories.TeslaStories
+import com.teslagram.messenger.tgDeletedMarkColor
+import com.teslagram.messenger.tgDeletedMarkIcon
+import com.teslagram.messenger.tgDeletedSemiTransparent
 import com.teslagram.messenger.tgDisableAds
+import com.teslagram.messenger.ui.DeletedMark
 import com.teslagram.messenger.tgHideGroupStories
 import com.teslagram.messenger.tgHideStories
 import com.teslagram.messenger.tgStoriesAlwaysShow
@@ -25,6 +29,9 @@ import java.util.ArrayList
 class CustomizationPreferencesActivity : BasePreferencesActivity() {
 
     enum class Item {
+        DELETED_SEMI_TRANSPARENT,
+        DELETED_MARK_ICON,
+        DELETED_MARK_COLOR,
         HIDE_STORIES,
         STORIES_ALWAYS_SHOW,
         STORIES_NEVER_SHOW,
@@ -39,7 +46,30 @@ class CustomizationPreferencesActivity : BasePreferencesActivity() {
     private fun countValue(set: Set<String>): CharSequence =
         if (set.isEmpty()) getString(R.string.TGNobody) else set.size.toString()
 
+    private lateinit var markIcons: Array<CharSequence>
+    private lateinit var markColors: Array<CharSequence>
+
+    override fun initializeOptionStrings() {
+        markIcons = arrayOf(
+            getString(R.string.TGMarkTrash),
+            getString(R.string.TGMarkTrashOutline),
+            getString(R.string.TGMarkGhost),
+            getString(R.string.TGMarkBlock),
+        )
+        markColors = arrayOf(
+            getString(R.string.TGColorGray), getString(R.string.TGColorRed), getString(R.string.TGColorDarkRed),
+            getString(R.string.TGColorPink), getString(R.string.TGColorPurple), getString(R.string.TGColorViolet),
+            getString(R.string.TGColorIndigo), getString(R.string.TGColorBlue),
+        )
+    }
+
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(UItem.asHeader(getString(R.string.TGDeletedMessages)))
+        items.add(uCheck(Item.DELETED_SEMI_TRANSPARENT, getString(R.string.TGDeletedSemiTransparent), tgDeletedSemiTransparent, searchable = false))
+        items.add(uButton(Item.DELETED_MARK_ICON, getString(R.string.TGDeletedMark), value = markIcons[tgDeletedMarkIcon.coerceIn(0, markIcons.size - 1)], searchable = false))
+        items.add(uButton(Item.DELETED_MARK_COLOR, getString(R.string.TGDeletedMarkColor), value = markColors[tgDeletedMarkColor.coerceIn(0, markColors.size - 1)], showDivider = false, searchable = false))
+        items.add(UItem.asShadow(getString(R.string.TGDeletedMarkInfo)))
+
         items.add(UItem.asHeader(getString(R.string.TGStories)))
         items.add(uCheck(Item.HIDE_STORIES, getString(R.string.TGHideStories), tgHideStories, searchable = false))
         if (tgHideStories) {
@@ -57,6 +87,13 @@ class CustomizationPreferencesActivity : BasePreferencesActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (Item.entries.getOrNull(item.id - 1)) {
+            Item.DELETED_SEMI_TRANSPARENT -> toggleBooleanSettingAndRefresh(item) { tgDeletedSemiTransparent = it }
+            Item.DELETED_MARK_ICON -> showListDialog(item, markIcons, DeletedMark.ICONS, getString(R.string.TGDeletedMark), tgDeletedMarkIcon, { i ->
+                tgDeletedMarkIcon = i
+            })
+            Item.DELETED_MARK_COLOR -> showListDialog(item, markColors, getString(R.string.TGDeletedMarkColor), tgDeletedMarkColor) { i ->
+                tgDeletedMarkColor = i
+            }
             Item.HIDE_STORIES -> {
                 toggleBooleanSettingAndRefresh(item) { tgHideStories = it }
                 onStoriesFilterChanged()

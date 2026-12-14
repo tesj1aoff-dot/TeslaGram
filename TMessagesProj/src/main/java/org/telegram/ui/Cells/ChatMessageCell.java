@@ -1896,6 +1896,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private final boolean ALPHA_PROPERTY_WORKAROUND = Build.VERSION.SDK_INT == 28;
     private float alphaInternal = 1f;
+    // TeslaGram spy
+    private boolean teslaDeleted;
+    private float teslaAppliedAlpha = 1f;
+
+    public boolean isTeslaDeleted() {
+        return teslaDeleted;
+    }
 
     public final ChatMessageTransitionParams transitionParams = new ChatMessageTransitionParams(this);
     boolean edited;
@@ -16699,6 +16706,16 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
 
         currentTimeString = new SpannableStringBuilder(timeString);
+        // TeslaGram spy: mark and fade messages deleted by the other side
+        teslaDeleted = com.teslagram.messenger.spy.TeslaSpy.isDeleted(currentMessageObject);
+        if (teslaDeleted) {
+            additionalDrawableWidth += com.teslagram.messenger.ui.DeletedMark.prepend((SpannableStringBuilder) currentTimeString, Theme.chat_timePaint);
+        }
+        final float teslaTargetAlpha = teslaDeleted ? com.teslagram.messenger.ui.DeletedMark.alpha() : 1f;
+        if (teslaAppliedAlpha != teslaTargetAlpha) {
+            teslaAppliedAlpha = teslaTargetAlpha;
+            setAlpha(teslaTargetAlpha);
+        }
         if (currentMessageObject.isStakedDice()) {
             currentTimeString = SpannableStringBuilder.valueOf(TextUtils.concat("💎", StarsIntroActivity.formatTON(currentMessageObject.getStakedDiceAmount()), "  ", currentTimeString));
             currentTimeString = StarsIntroActivity.replaceDiamond(currentTimeString, 0.55f, null, 0, dp(-.33f), 1.05f);

@@ -19115,6 +19115,11 @@ public class MessagesController extends BaseController implements NotificationCe
                     value = getMessagesStorage().getDialogReadMax(true, dialogId);
                 }
                 dialogs_read_outbox_max.put(dialogId, Math.max(value, update.max_id));
+                // TeslaGram spy: remember when the message was read, and that the reader was online
+                com.teslagram.messenger.spy.TeslaSpy.getInstance(currentAccount).onReadOutbox(dialogId, update.max_id);
+                if (dialogId > 0) {
+                    com.teslagram.messenger.spy.TeslaSpy.getInstance(currentAccount).onUserStatus(dialogId, new TLRPC.TL_userStatusOnline());
+                }
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteMessages) {
                 TL_update.TL_updateDeleteMessages update = (TL_update.TL_updateDeleteMessages) baseUpdate;
                 if (deletedMessages == null) {
@@ -19305,6 +19310,7 @@ public class MessagesController extends BaseController implements NotificationCe
             } else if (baseUpdate instanceof TL_stories.TL_updateStory) {
                 getStoriesController().processUpdate((TL_stories.TL_updateStory) baseUpdate);
             } else if (baseUpdate instanceof TL_update.TL_updateUserStatus) {
+                com.teslagram.messenger.spy.TeslaSpy.getInstance(currentAccount).onUserStatus(((TL_update.TL_updateUserStatus) baseUpdate).user_id, ((TL_update.TL_updateUserStatus) baseUpdate).status);
                 interfaceUpdateMask |= UPDATE_MASK_STATUS;
                 if (updatesOnMainThread == null) {
                     updatesOnMainThread = new ArrayList<>();
@@ -19794,6 +19800,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     message.attachPath = "";
                 }
 
+                com.teslagram.messenger.spy.TeslaSpy.getInstance(currentAccount).onEditUpdate(message); // TeslaGram spy: edit history
                 ImageLoader.saveMessageThumbs(message);
                 AndroidUtilities.runOnUIThread(() -> {
                     getSendMessagesHelper().onMessageEdited(message);
@@ -21343,6 +21350,10 @@ public class MessagesController extends BaseController implements NotificationCe
         LongSparseIntArray markAsReadMessagesOutboxFinal = markAsReadMessagesOutbox;
         LongSparseArray<ArrayList<Integer>> markContentAsReadMessagesFinal = markContentAsReadMessages;
         SparseIntArray markAsReadEncryptedFinal = markAsReadEncrypted;
+        // TeslaGram spy: keep messages deleted by other people
+        if (deletedMessages != null && com.teslagram.messenger.spy.TeslaSpy.getInstance(currentAccount).interceptDeleted(deletedMessages)) {
+            deletedMessages = null;
+        }
         LongSparseArray<ArrayList<Integer>> deletedMessagesFinal = deletedMessages;
         LongSparseArray<ArrayList<Integer>> deletedQuickRepliesMessagesFinal = deletedQuickReplyMessages;
         LongSparseArray<ArrayList<Integer>> scheduledDeletedMessagesFinal = scheduledDeletedMessages;

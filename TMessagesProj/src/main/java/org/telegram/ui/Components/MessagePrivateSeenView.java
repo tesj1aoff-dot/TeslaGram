@@ -168,6 +168,13 @@ public class MessagePrivateSeenView extends FrameLayout {
                     premiumTextView.setVisibility(View.GONE);
                     BulletinFactory.of(Bulletin.BulletinWindow.make(getContext()), resourcesProvider).showForError(err);
                 }
+                // TeslaGram spy: fall back to the read time saved on this phone
+                com.teslagram.messenger.spy.TeslaSpy.getInstance(currentAccount).getReadDate(dialogId, messageId, localDate -> {
+                    if (localDate != null && localDate > 0) {
+                        valueTextView.setText("~ " + LocaleController.formatPmSeenDate(localDate));
+                        premiumTextView.setVisibility(View.GONE);
+                    }
+                });
             } else if (res instanceof TLRPC.TL_outboxReadDate) {
                 TLRPC.TL_outboxReadDate r = (TLRPC.TL_outboxReadDate) res;
                 valueTextView.setText(LocaleController.formatPmSeenDate(r.date));

@@ -3254,6 +3254,11 @@ public class LocaleController {
             } else {
                 if (user.status.expires == -1) {
                     return getString("Invisible", R.string.Invisible);
+                } else if (user.status.expires <= -100 && user.status.expires >= -1002
+                        && com.teslagram.messenger.spy.TeslaSpy.getInstance(currentAccount).getLastOnline(user.id) > 0) {
+                    // TeslaGram spy: approximate last online for hidden statuses
+                    int seen = com.teslagram.messenger.spy.TeslaSpy.getInstance(currentAccount).getLastOnline(user.id);
+                    return "~ " + formatDateOnline(seen, madeShorter, relative);
                 } else if (user.status.expires == -100 || user.status.expires == -1000) {
                     return getString("Lately", R.string.Lately);
                 } else if (user.status.expires == -101 || user.status.expires == -1001) {
