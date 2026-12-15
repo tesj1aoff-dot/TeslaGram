@@ -75,8 +75,12 @@ public final class TeslaArchive {
 
     /** Called by ActionBarLayout before showing any screen. */
     public static boolean shouldLock(BaseFragment fragment) {
-        return fragment instanceof DialogsActivity && ((DialogsActivity) fragment).isArchive()
-                && isLockEnabled() && SystemClock.elapsedRealtime() > unlockedUntil;
+        if (!(fragment instanceof DialogsActivity) || !isLockEnabled() || SystemClock.elapsedRealtime() <= unlockedUntil) {
+            return false;
+        }
+        // the folder is read from the arguments only when the screen is created, so look at them directly
+        android.os.Bundle args = fragment.getArguments();
+        return ((DialogsActivity) fragment).isArchive() || args != null && args.getInt("folderId", 0) == 1;
     }
 
     public static void requestUnlock(BaseFragment from, Runnable onSuccess) {
@@ -179,6 +183,65 @@ public final class TeslaArchive {
         Bundle args = new Bundle();
         args.putInt("folderId", 1);
         from.presentFragment(new DialogsActivity(args));
+    }
+
+    private static float downX, downY;
+    private static boolean downOnTitle;
+    private static Runnable longPressRunnable;
+    private static final int[] titleLoc = new int[2];
+
+    /** Watches touches on the chat list's action bar (without consuming them) for taps / holds on the title. */
+    public static void onActionBarTouch(BaseFragment from, android.view.View title, android.view.MotionEvent ev) {
+        if (!isHidden()) return;
+        switch (ev.getActionMasked()) {
+            case android.view.MotionEvent.ACTION_DOWN: {
+                downOnTitle = false;
+                if (title == null || title.getVisibility() != android.view.View.VISIBLE || title.getWidth() == 0) return;
+                title.getLocationOnScreen(titleLoc);
+                float slack = org.telegram.messenger.AndroidUtilities.dp(10);
+                downX = ev.getRawX();
+                downY = ev.getRawY();
+                // the title view can be wider than its text: use the text width when known
+                int textWidth = title instanceof org.telegram.ui.ActionBar.SimpleTextView ? ((org.telegram.ui.ActionBar.SimpleTextView) title).getTextWidth() : title.getWidth();
+                if (textWidth <= 0) textWidth = title.getWidth();
+                downOnTitle = downX >= titleLoc[0] - slack && downX <= titleLoc[0] + textWidth + slack
+                        && downY >= titleLoc[1] - slack && downY <= titleLoc[1] + title.getHeight() + slack;
+                if (downOnTitle && TeslaConfig.getTgArchiveSecretLongPress()) {
+                    longPressRunnable = () -> {
+                        longPressRunnable = null;
+                        downOnTitle = false;
+                        title.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                        onTitleLongPress(from);
+                    };
+                    org.telegram.messenger.AndroidUtilities.runOnUIThread(longPressRunnable, android.view.ViewConfiguration.getLongPressTimeout());
+                }
+                break;
+            }
+            case android.view.MotionEvent.ACTION_MOVE:
+                if (downOnTitle && Math.hypot(ev.getRawX() - downX, ev.getRawY() - downY) > org.telegram.messenger.AndroidUtilities.touchSlop) {
+                    downOnTitle = false;
+                    cancelLongPress();
+                }
+                break;
+            case android.view.MotionEvent.ACTION_UP:
+                if (downOnTitle) {
+                    cancelLongPress();
+                    onTitleTap(from);
+                }
+                downOnTitle = false;
+                break;
+            case android.view.MotionEvent.ACTION_CANCEL:
+                downOnTitle = false;
+                cancelLongPress();
+                break;
+        }
+    }
+
+    private static void cancelLongPress() {
+        if (longPressRunnable != null) {
+            org.telegram.messenger.AndroidUtilities.cancelRunOnUIThread(longPressRunnable);
+            longPressRunnable = null;
+        }
     }
 
     public static boolean onTitleLongPress(BaseFragment from) {

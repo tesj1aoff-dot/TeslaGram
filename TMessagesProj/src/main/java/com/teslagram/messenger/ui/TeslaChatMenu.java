@@ -39,9 +39,11 @@ public class TeslaChatMenu {
     private final Runnable closeMenu;
     private final int account;
     private final long dialogId;
+    private final boolean withExceptions;
 
     public TeslaChatMenu(ChatActivity fragment, PopupSwipeBackLayout swipeBack, int account, long dialogId,
-                         Theme.ResourcesProvider resourcesProvider, Runnable closeMenu) {
+                         Theme.ResourcesProvider resourcesProvider, Runnable closeMenu, boolean withExceptions) {
+        this.withExceptions = withExceptions;
         this.fragment = fragment;
         this.swipeBack = swipeBack;
         this.account = account;
@@ -96,6 +98,7 @@ public class TeslaChatMenu {
             closeMenu.run();
             showDeletedList();
         });
+        if (withExceptions) {
         addItem(R.drawable.msg_list, LocaleController.getString(R.string.TGChatExceptionSave), false,
                 v -> showException(TeslaExceptions.SAVE, R.string.TGChatExceptionSave, R.string.TGChatNeverSave, R.string.TGChatAlwaysSave))
                 .setRightIcon(R.drawable.msg_arrowright);
@@ -105,6 +108,7 @@ public class TeslaChatMenu {
         addItem(R.drawable.msg_edit, LocaleController.getString(R.string.TGChatExceptionTyping), false,
                 v -> showException(TeslaExceptions.TYPING, R.string.TGChatExceptionTyping, R.string.TGChatNeverTyping, R.string.TGChatAlwaysTyping))
                 .setRightIcon(R.drawable.msg_arrowright);
+        }
         addGap();
         ActionBarMenuSubItem clear = addItem(R.drawable.msg_clear, LocaleController.getString(R.string.TGChatClearDeleted), true, v -> {
             closeMenu.run();

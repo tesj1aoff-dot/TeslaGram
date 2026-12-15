@@ -1493,9 +1493,9 @@
     <string name="TGGhostSilentGhost">In ghost mode</string>
     <string name="TGGhostSilentAlways">Always</string>
     <string name="TGGhostSilentInfo">Sends messages without sound by default.</string>
-    <string name="TGGhostStoryPrompt">Offer ghost mode for stories</string>
+    <string name="TGGhostStoryPrompt">Ghost before stories</string>
     <string name="TGGhostStoryPromptInfo">Shows a warning before opening stories, offering to turn on ghost mode.</string>
-    <string name="TGGhostHeaderStatus">Ghost status in the chat list</string>
+    <string name="TGGhostHeaderStatus">Ghost button in header</string>
     <string name="TGGhostHeaderStatusInfo">Shows a ghost button in the chat list header. Tap it to turn ghost mode on or off.</string>
     <string name="TGGhostEnabled">Ghost mode is on</string>
     <string name="TGGhostDisabled">Ghost mode is off</string>
@@ -1505,9 +1505,9 @@
     <string name="TGGhostStoryAlertOpen">Open anyway</string>
     <string name="TGStories">Stories</string>
     <string name="TGHideStories">Don\'t show stories</string>
-    <string name="TGHideGroupStories">Don\'t show stories of groups and channels</string>
-    <string name="TGStoriesAlwaysShow">Show stories of…</string>
-    <string name="TGStoriesNeverShow">Hide stories of…</string>
+    <string name="TGHideGroupStories">Hide group and channel stories</string>
+    <string name="TGStoriesAlwaysShow">Exceptions</string>
+    <string name="TGStoriesNeverShow">Hide for people</string>
     <string name="TGStoriesInfo">Stories are only hidden in TeslaGram on this phone. Nobody is notified and the archive is not used.</string>
     <string name="TGPeopleCount">%1$d</string>
     <string name="TGNobody">Nobody</string>
@@ -1525,7 +1525,7 @@
     <string name="TGSpySaveReadDateInfo">Remembers on this phone when your messages were read. Used when Telegram doesn\'t show the read time.</string>
     <string name="TGSpySaveLastOnline">Save last online</string>
     <string name="TGSpySaveLastOnlineInfo">Remembers the last time you saw people with a hidden \u00ablast seen\u00bb online. The time is shown very approximately, with a \u00ab~\u00bb.</string>
-    <string name="TGSpyReplyWarning">Warn when replying to deleted</string>
+    <string name="TGSpyReplyWarning">Warn when replying</string>
     <string name="TGSpyReplyWarningInfo">Before sending a reply to a message the other side deleted, asks whether to send it with a quote.</string>
     <string name="TGSpyExport">Export database</string>
     <string name="TGSpyImport">Import database</string>
@@ -1562,12 +1562,12 @@
     <string name="TGColorBlue">Blue</string>
     <string name="TGArchive">Archive</string>
     <string name="TGArchivePasscode">Protect archive with a PIN</string>
-    <string name="TGArchiveBiometrics">Unlock with fingerprint</string>
+    <string name="TGArchiveBiometrics">Fingerprint</string>
     <string name="TGArchiveChangePin">Change PIN</string>
     <string name="TGArchiveHidden">Hide archive</string>
-    <string name="TGArchiveSecretLongPress">Open by long-pressing the title</string>
-    <string name="TGArchiveSecretTaps">Open by tapping the title 5 times</string>
-    <string name="TGArchiveSecretWord">Secret word in search</string>
+    <string name="TGArchiveSecretLongPress">Hold the title</string>
+    <string name="TGArchiveSecretTaps">5 taps on the title</string>
+    <string name="TGArchiveSecretWord">Secret word</string>
     <string name="TGArchiveSecretWordNone">Not set</string>
     <string name="TGArchiveSecretWordHint">Word</string>
     <string name="TGArchiveInfo">A hidden archive disappears from the chat list and the menu; open it with the secret gestures above. Works only in TeslaGram on this phone.</string>
@@ -1597,8 +1597,8 @@
     <string name="TGChatAlwaysSave">Always save</string>
     <string name="TGChatNeverRead">Never read</string>
     <string name="TGChatAlwaysRead">Always read</string>
-    <string name="TGChatNeverTyping">Never show typing</string>
-    <string name="TGChatAlwaysTyping">Always show typing</string>
+    <string name="TGChatNeverTyping">Never show</string>
+    <string name="TGChatAlwaysTyping">Always show</string>
     <string name="TGChatNoDeleted">No deleted messages were kept in this chat.</string>
     <string name="TGChatDeletedMedia">Media</string>
     <string name="TGStores">Stores</string>
@@ -1609,4 +1609,6 @@
     <string name="TGStoreBy">by %1$s</string>
     <string name="TGStoreTryTheme">Preview and apply</string>
     <string name="TGPluginStoreEnableFirst">Turn on plugins first, then open the store again</string>
+    <string name="TGBasedOnShort">Based on</string>
+    <string name="TGPluginsEnabled">Plugins</string>
 </resources>

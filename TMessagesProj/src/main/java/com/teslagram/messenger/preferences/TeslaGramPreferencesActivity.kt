@@ -26,6 +26,7 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
         GHOST,
         SPY,
         CUSTOMIZATION,
+        PLUGINS_ENABLED,
         PLUGIN_STORE,
         THEME_STORE,
         EXTERAGRAM_SETTINGS,
@@ -66,6 +67,9 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.TGStores)))
+        if (com.teslagram.messenger.store.TeslaPluginStore.isAvailable()) {
+            items.add(uCheck(Item.PLUGINS_ENABLED, getString(R.string.TGPluginsEnabled), com.teslagram.messenger.store.TeslaPluginStore.isEnabled(), searchable = false))
+        }
         items.add(uButton(Item.PLUGIN_STORE, getString(R.string.TGPluginStore), R.drawable.msg_plugins, searchable = false))
         items.add(uButton(Item.THEME_STORE, getString(R.string.TGThemeStore), R.drawable.msg_theme, showDivider = false, searchable = false))
         items.add(UItem.asShadow())
@@ -75,7 +79,7 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.Links)))
         items.add(uButton(Item.SOURCE_CODE, getString(R.string.TGSourceCode), R.drawable.msg_link, "GitHub", searchable = false))
-        items.add(uButton(Item.UPSTREAM_SOURCE, getString(R.string.TeslaGramBasedOn), R.drawable.msg_info, "exteraGram", showDivider = false, searchable = false))
+        items.add(uButton(Item.UPSTREAM_SOURCE, getString(R.string.TGBasedOnShort), R.drawable.msg_info, "exteraGram", showDivider = false, searchable = false))
         items.add(UItem.asShadow())
     }
 
@@ -85,6 +89,7 @@ class TeslaGramPreferencesActivity : BasePreferencesActivity() {
             Item.GHOST -> presentFragment(GhostPreferencesActivity())
             Item.SPY -> presentFragment(SpyPreferencesActivity())
             Item.CUSTOMIZATION -> presentFragment(CustomizationPreferencesActivity())
+            Item.PLUGINS_ENABLED -> toggleBooleanSettingAndRefresh(item) { com.teslagram.messenger.store.TeslaPluginStore.setEnabled(it, null) }
             Item.PLUGIN_STORE -> com.teslagram.messenger.store.TeslaPluginStore.open(this)
             Item.THEME_STORE -> presentFragment(com.teslagram.messenger.store.TeslaThemeStoreActivity())
             Item.EXTERAGRAM_SETTINGS -> presentFragment(MainPreferencesActivity())

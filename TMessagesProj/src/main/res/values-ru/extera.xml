@@ -1446,9 +1446,9 @@
     <string name="TGGhostSilentGhost">В режиме призрака</string>
     <string name="TGGhostSilentAlways">Всегда</string>
     <string name="TGGhostSilentInfo">Отправляет сообщения по умолчанию без звука.</string>
-    <string name="TGGhostStoryPrompt">Предлагать призрака для историй</string>
+    <string name="TGGhostStoryPrompt">Призрак перед историями</string>
     <string name="TGGhostStoryPromptInfo">Показывает предупреждение перед открытием историй, предлагая включить режим призрака.</string>
-    <string name="TGGhostHeaderStatus">Статус призрака в списке чатов</string>
+    <string name="TGGhostHeaderStatus">Кнопка призрака в шапке</string>
     <string name="TGGhostHeaderStatusInfo">Показывает кнопку-призрака в шапке списка чатов. Нажмите, чтобы включить или выключить режим призрака.</string>
     <string name="TGGhostEnabled">Режим призрака включён</string>
     <string name="TGGhostDisabled">Режим призрака выключен</string>
@@ -1458,9 +1458,9 @@
     <string name="TGGhostStoryAlertOpen">Всё равно открыть</string>
     <string name="TGStories">Истории</string>
     <string name="TGHideStories">Не показывать истории</string>
-    <string name="TGHideGroupStories">Не показывать истории групп и каналов</string>
-    <string name="TGStoriesAlwaysShow">Показывать истории…</string>
-    <string name="TGStoriesNeverShow">Скрыть истории…</string>
+    <string name="TGHideGroupStories">Скрыть истории групп и каналов</string>
+    <string name="TGStoriesAlwaysShow">Исключения</string>
+    <string name="TGStoriesNeverShow">Скрывать у людей</string>
     <string name="TGStoriesInfo">Истории скрываются только в TeslaGram на этом телефоне. Никто об этом не узнает, архив не используется.</string>
     <string name="TGPeopleCount">%1$d</string>
     <string name="TGNobody">Никого</string>
@@ -1478,7 +1478,7 @@
     <string name="TGSpySaveReadDateInfo">Запоминает на телефоне, когда прочитали ваши сообщения. Используется, если Telegram не показывает дату чтения.</string>
     <string name="TGSpySaveLastOnline">Сохранять последний онлайн</string>
     <string name="TGSpySaveLastOnlineInfo">Запоминает, когда вы последний раз видели онлайн людей со скрытым последним посещением. Время показывается очень приблизительно, со знаком «~».</string>
-    <string name="TGSpyReplyWarning">Предупреждать об ответе на удалённое</string>
+    <string name="TGSpyReplyWarning">Предупреждать при ответе</string>
     <string name="TGSpyReplyWarningInfo">Перед отправкой ответа на сообщение, которое удалил собеседник, спрашивает, отправить ли его с цитатой.</string>
     <string name="TGSpyExport">Экспорт базы данных</string>
     <string name="TGSpyImport">Импорт базы данных</string>
@@ -1515,12 +1515,12 @@
     <string name="TGColorBlue">Синий</string>
     <string name="TGArchive">Архив</string>
     <string name="TGArchivePasscode">Защитить архив PIN-кодом</string>
-    <string name="TGArchiveBiometrics">Открывать отпечатком пальца</string>
+    <string name="TGArchiveBiometrics">Отпечаток пальца</string>
     <string name="TGArchiveChangePin">Изменить PIN-код</string>
     <string name="TGArchiveHidden">Скрыть архив</string>
-    <string name="TGArchiveSecretLongPress">Открывать зажатием заголовка</string>
-    <string name="TGArchiveSecretTaps">Открывать 5 нажатиями на заголовок</string>
-    <string name="TGArchiveSecretWord">Секретное слово в поиске</string>
+    <string name="TGArchiveSecretLongPress">Зажатие заголовка</string>
+    <string name="TGArchiveSecretTaps">5 нажатий на заголовок</string>
+    <string name="TGArchiveSecretWord">Секретное слово</string>
     <string name="TGArchiveSecretWordNone">Не задано</string>
     <string name="TGArchiveSecretWordHint">Слово</string>
     <string name="TGArchiveInfo">Скрытый архив пропадает из списка чатов и меню, открыть его можно секретными способами выше. Работает только в TeslaGram на этом телефоне.</string>
@@ -1550,8 +1550,8 @@
     <string name="TGChatAlwaysSave">Всегда сохранять</string>
     <string name="TGChatNeverRead">Никогда не читать</string>
     <string name="TGChatAlwaysRead">Всегда читать</string>
-    <string name="TGChatNeverTyping">Никогда не писать «печатает»</string>
-    <string name="TGChatAlwaysTyping">Всегда показывать «печатает»</string>
+    <string name="TGChatNeverTyping">Никогда не показывать</string>
+    <string name="TGChatAlwaysTyping">Всегда показывать</string>
     <string name="TGChatNoDeleted">В этом чате нет сохранённых удалённых сообщений.</string>
     <string name="TGChatDeletedMedia">Медиа</string>
     <string name="TGStores">Магазины</string>
@@ -1562,4 +1562,6 @@
     <string name="TGStoreBy">автор: %1$s</string>
     <string name="TGStoreTryTheme">Посмотреть и применить</string>
     <string name="TGPluginStoreEnableFirst">Сначала включите плагины, затем снова откройте магазин</string>
+    <string name="TGBasedOnShort">Основано на</string>
+    <string name="TGPluginsEnabled">Плагины</string>
 </resources>

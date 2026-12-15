@@ -14,4 +14,15 @@ object TeslaPluginStore {
     fun open(fragment: BaseFragment) {
         fragment.presentFragment(PluginsActivity())
     }
+
+    @JvmStatic
+    fun isAvailable(): Boolean = false
+
+    @JvmStatic
+    fun isEnabled(): Boolean = false
+
+    @JvmStatic
+    fun setEnabled(enabled: Boolean, onDone: Runnable?) {
+        onDone?.run()
+    }
 }

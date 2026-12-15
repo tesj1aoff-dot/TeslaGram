@@ -3258,6 +3258,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 if (fragmentSearchField != null && fragmentSearchField.getAlpha() > 0 && animatorSearchVisible.getValue()) {
                     return false;
                 }
+                // TeslaGram: secret gestures on the title (5 taps / hold) open the hidden archive
+                if (folderId == 0 && !onlySelect) {
+                    com.teslagram.messenger.archive.TeslaArchive.onActionBarTouch(DialogsActivity.this, getTitleTextView(), ev);
+                }
 
                 return super.dispatchTouchEvent(ev);
             }
@@ -5876,12 +5880,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         glassEngine.setPositionsMerger(new GlassPositionsMerger(Float.POSITIVE_INFINITY, dp(48)));
 
         ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);
-        // TeslaGram: secret gestures on the title open the hidden archive
-        if (folderId == 0 && !onlySelect && actionBar != null && actionBar.getTitleTextView() != null) {
-            SimpleTextView teslaTitle = actionBar.getTitleTextView();
-            teslaTitle.setOnClickListener(v -> com.teslagram.messenger.archive.TeslaArchive.onTitleTap(DialogsActivity.this));
-            teslaTitle.setOnLongClickListener(v -> com.teslagram.messenger.archive.TeslaArchive.onTitleLongPress(DialogsActivity.this));
-        }
         return fragmentView;
     }
 

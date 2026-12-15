@@ -115,6 +115,30 @@ public final class TeslaIosMenu {
         return first ? HANDLED_CANCEL_WINDOW : HANDLED;
     }
 
+    /** A springy scale-in of the menu from its top corner, like Telegram for iPhone. */
+    public static void animateMenuIn(View menu, boolean fromRight) {
+        if (menu == null) return;
+        menu.post(() -> {
+            menu.setPivotX(fromRight ? menu.getWidth() : 0);
+            menu.setPivotY(0);
+            menu.setScaleX(0.7f);
+            menu.setScaleY(0.7f);
+            menu.animate().scaleX(1f).scaleY(1f).setDuration(420)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.3f)).start();
+        });
+    }
+
+    /** Position of a message menu option in Telegram for iPhone's order. */
+    public static int optionRank(int option, int reply, int copy, int edit, int pin, int unpin, int forward, int delete) {
+        if (option == reply) return 0;
+        if (option == copy) return 1;
+        if (option == edit) return 2;
+        if (option == pin || option == unpin) return 3;
+        if (option == forward) return 4;
+        if (option == delete) return 100;
+        return 50;
+    }
+
     private static ActionBarMenuSubItem findItem(ActionBarPopupWindow popup, float rawX, float rawY) {
         items.clear();
         collect(popup.getContentView(), items);

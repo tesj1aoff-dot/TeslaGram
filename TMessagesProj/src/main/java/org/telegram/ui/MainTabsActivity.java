@@ -672,7 +672,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             }
         });
 
-        options.addIf(hasArchivedChats, R.drawable.msg_archive, LocaleController.getString(R.string.ArchivedChats), () -> {
+        options.addIf(hasArchivedChats && !com.teslagram.messenger.archive.TeslaArchive.isHidden() /* TeslaGram: hidden archive */, R.drawable.msg_archive, LocaleController.getString(R.string.ArchivedChats), () -> {
             options.dismiss();
             Bundle args = new Bundle();
             args.putInt("folderId", 1);

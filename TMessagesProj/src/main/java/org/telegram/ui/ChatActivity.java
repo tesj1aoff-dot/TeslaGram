@@ -1984,6 +1984,13 @@ public class ChatActivity extends BaseFragment implements
                 if (messageObject == null) return false;
                 showMenu = messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSetMessagesTTL || actionCell.getMessageObject().type == MessageObject.TYPE_SUGGEST_PHOTO || actionCell.getMessageObject().isWallpaperAction() || actionCell.getMessageObject().type == MessageObject.TYPE_GIFT_STARS;
             }
+            if (com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle() && view instanceof ChatMessageCell && !actionBar.isActionModeShowed() && !isReport()) {
+                // TeslaGram, iPhone style: holding a message opens the menu (selection is in the menu: "Select")
+                MessageObject iosMsg = ((ChatMessageCell) view).getMessageObject();
+                if (iosMsg != null && iosMsg.type != MessageObject.TYPE_JOINED_CHANNEL) {
+                    return createMenu(view, true, false, x, y, false);
+                }
+            }
             if (!actionBar.isActionModeShowed() && (!isReport() || showMenu)) {
                 result = createMenu(view, false, true, x, y, true);
             } else {
@@ -2189,6 +2196,10 @@ public class ChatActivity extends BaseFragment implements
                     }
                     return;
                 }
+            }
+            if (com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle() && view instanceof ChatMessageCell) {
+                // TeslaGram, iPhone style: a tap on a message does nothing, the menu opens by holding it
+                return;
             }
             createMenu(view, true, false, x, y, false);
         }
@@ -4755,6 +4766,11 @@ public class ChatActivity extends BaseFragment implements
                 savedChatsGap = headerItem.lazilyAddColoredGap();
                 savedChatsItem.setVisibility(getMessagesController().getSavedMessagesController().hasDialogs() ? View.VISIBLE : View.GONE);
                 savedChatsGap.setVisibility(getMessagesController().getSavedMessagesController().hasDialogs() ? View.VISIBLE : View.GONE);
+                // TeslaGram: kept deleted messages of Saved Messages (no read/typing exceptions here)
+                headerItem.lazilyAddSwipeBackItem(R.drawable.ic_tg_spy, null, "TeslaGram", () ->
+                        new com.teslagram.messenger.ui.TeslaChatMenu(ChatActivity.this, headerItem.getPopupLayout().getSwipeBack(),
+                                currentAccount, dialog_id, themeDelegate, () -> headerItem.toggleSubMenu(), false).view);
+                headerItem.lazilyAddColoredGap();
             } else if (chatMode != MODE_SAVED && (currentUser == null || !currentUser.self)) {
                 chatNotificationsPopupWrapper = null;
                 muteItem = headerItem.lazilyAddSwipeBackItem(R.drawable.msg_mute, null, null, () -> {
@@ -4834,7 +4850,7 @@ public class ChatActivity extends BaseFragment implements
                 // TeslaGram: per-chat spy / ghost options, like AyuGram's
                 headerItem.lazilyAddSwipeBackItem(R.drawable.ic_tg_spy, null, "TeslaGram", () ->
                         new com.teslagram.messenger.ui.TeslaChatMenu(ChatActivity.this, headerItem.getPopupLayout().getSwipeBack(),
-                                currentAccount, dialog_id, themeDelegate, () -> headerItem.toggleSubMenu()).view);
+                                currentAccount, dialog_id, themeDelegate, () -> headerItem.toggleSubMenu(), true).view);
                 muteItemGap = headerItem.lazilyAddColoredGap();
             }
             if (currentChat != null) {
@@ -34691,6 +34707,29 @@ public class ChatActivity extends BaseFragment implements
                 }
                 //
 
+                if (com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle() && items.size() == options.size() && items.size() == icons.size()) {
+                    // TeslaGram, iPhone style: the order of Telegram for iPhone
+                    // (Reply, Copy, Edit, Pin, Forward, ... , Delete)
+                    Integer[] order = new Integer[items.size()];
+                    for (int i = 0; i < order.length; i++) order[i] = i;
+                    java.util.Arrays.sort(order, (a1, b1) -> Integer.compare(
+                            com.teslagram.messenger.ios.TeslaIosMenu.optionRank(options.get(a1), OPTION_REPLY, OPTION_COPY, OPTION_EDIT, OPTION_PIN, OPTION_UNPIN, OPTION_FORWARD, OPTION_DELETE),
+                            com.teslagram.messenger.ios.TeslaIosMenu.optionRank(options.get(b1), OPTION_REPLY, OPTION_COPY, OPTION_EDIT, OPTION_PIN, OPTION_UNPIN, OPTION_FORWARD, OPTION_DELETE)));
+                    ArrayList<CharSequence> sortedItems = new ArrayList<>();
+                    ArrayList<Integer> sortedOptions = new ArrayList<>();
+                    ArrayList<Integer> sortedIcons = new ArrayList<>();
+                    for (Integer idx : order) {
+                        sortedItems.add(items.get(idx));
+                        sortedOptions.add(options.get(idx));
+                        sortedIcons.add(icons.get(idx));
+                    }
+                    items.clear();
+                    items.addAll(sortedItems);
+                    options.clear();
+                    options.addAll(sortedOptions);
+                    icons.clear();
+                    icons.addAll(sortedIcons);
+                }
                 scrimPopupWindowItems = new ActionBarMenuSubItem[items.size()];
                 scrimPopupRedItem = null;
 
@@ -35394,21 +35433,48 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
             }
-            // TeslaGram: iPhone style — the menu never covers the message: it goes right under it
-            // (or right above it when there is no room below) and lines up with the message's side
+            // TeslaGram: iPhone style — like Telegram for iPhone: reactions above the message, the menu right under it.
+            // A transparent gap the size of the message is put between the reactions and the menu,
+            // so the message stays visible between them.
             if (com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle() && !isInsideContainer && v instanceof ChatMessageCell && height < totalHeight) {
                 ChatMessageCell iosCell = (ChatMessageCell) v;
-                int menuH = scrimPopupContainerLayout.getMeasuredHeight();
-                int menuW = scrimPopupContainerLayout.getMeasuredWidth();
                 int bubbleTop = (int) (chatListView.getY() + v.getTop() + iosCell.getBackgroundDrawableTop());
                 int bubbleBottom = (int) (chatListView.getY() + v.getTop() + iosCell.getBackgroundDrawableBottom());
-                int gap = dp(4);
                 int screenBottom = totalHeight - dp(8);
-                if (bubbleBottom + gap + menuH <= screenBottom) {
-                    popupY = bubbleBottom + gap - backgroundPaddings.top;
-                } else if (bubbleTop - gap - menuH >= minY) {
-                    popupY = bubbleTop - gap - menuH + backgroundPaddings.bottom;
+                int menuIndex = scrimPopupContainerLayout.indexOfChild(popupLayout);
+                boolean placed = false;
+                if (menuIndex >= 0 && bubbleBottom - bubbleTop < totalHeight / 2) {
+                    View iosGap = new View(contentView.getContext());
+                    iosGap.setOnClickListener(gapView -> closeMenu(true));
+                    int gapHeight = Math.max(0, bubbleBottom - bubbleTop + dp(10) - backgroundPaddings.top);
+                    scrimPopupContainerLayout.addView(iosGap, menuIndex, new LinearLayout.LayoutParams(1, gapHeight));
+                    scrimPopupContainerLayout.measure(View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST));
+                    scrimPopupContainerLayout.layout(0, 0, scrimPopupContainerLayout.getMeasuredWidth(), scrimPopupContainerLayout.getMeasuredHeight());
+                    int iosY = bubbleTop - dp(4) - iosGap.getTop();
+                    int iosH = scrimPopupContainerLayout.getMeasuredHeight();
+                    if (iosY >= minY - dp(24) && iosY + iosH <= screenBottom) {
+                        popupY = iosY;
+                        height = iosH + dp(48);
+                        maxY = Math.max(maxY, popupY);
+                        placed = true;
+                    } else {
+                        scrimPopupContainerLayout.removeView(iosGap);
+                        scrimPopupContainerLayout.measure(View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST));
+                    }
                 }
+                int menuH = scrimPopupContainerLayout.getMeasuredHeight();
+                if (!placed) {
+                    // not enough room for both: the whole menu goes under the message, or above it, or at the bottom
+                    if (bubbleBottom + dp(4) + menuH <= screenBottom) {
+                        popupY = bubbleBottom + dp(4) - backgroundPaddings.top;
+                    } else if (bubbleTop - dp(4) - menuH >= minY) {
+                        popupY = bubbleTop - dp(4) - menuH + backgroundPaddings.bottom;
+                    } else {
+                        popupY = Math.max(minY, screenBottom - menuH);
+                    }
+                    maxY = Math.max(maxY, popupY);
+                }
+                int menuW = scrimPopupContainerLayout.getMeasuredWidth();
                 MessageObject iosMessage = iosCell.getMessageObject();
                 if (iosMessage != null && iosMessage.isOutOwner()) {
                     popupX = v.getLeft() + iosCell.getBackgroundDrawableRight() - menuW + backgroundPaddings.right;
@@ -35416,7 +35482,6 @@ public class ChatActivity extends BaseFragment implements
                     popupX = v.getLeft() + iosCell.getBackgroundDrawableLeft() - backgroundPaddings.left;
                 }
                 popupX = Math.max(dp(6), Math.min(popupX, chatListView.getMeasuredWidth() - dp(6) - menuW));
-                maxY = Math.max(maxY, popupY);
             }
             final int finalPopupX = popupX;
             final int finalPopupY = popupY;
@@ -35428,6 +35493,10 @@ public class ChatActivity extends BaseFragment implements
                 }
                 scrimPopupWindow.showAtLocation(chatListView, Gravity.LEFT | Gravity.TOP, finalPopupX, finalPopupY);
                 com.teslagram.messenger.ios.TeslaIosMenu.setActive(scrimPopupWindow); // TeslaGram: iPhone-style menu
+                if (com.teslagram.messenger.ios.TeslaIosMenu.isIphoneStyle()) {
+                    // TeslaGram: springy "pop" of the menu, like on iPhone
+                    com.teslagram.messenger.ios.TeslaIosMenu.animateMenuIn(popupLayout, finalPopupX > chatListView.getMeasuredWidth() / 3);
+                }
                 keepScrimPopupAboveKeyboard(scrimPopupWindow);
                 if (isReactionsAvailableFinal && finalReactionsLayout != null) {
                     finalReactionsLayout.startEnterAnimation(true);
